@@ -52,7 +52,7 @@ spec:
             # reflects the client-controllable Host / X-Forwarded-Host headers
             # (which would make callback selection host-spoofable).
             # hostname is the single served-hostname source of truth (cert dnsNames,
-            # XListenerSet listener, HTTPRoute match all key off it), so this is the
+            # ListenerSet listener, HTTPRoute match all key off it), so this is the
             # correct per-lane public origin in prod, test slots, and the live-preview
             # edge alike. `required` because the deployment renders under renderHot,
             # where the warm-lane hostname guards do not run.
