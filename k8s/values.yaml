@@ -134,7 +134,7 @@ bgm:
 # It runs as its own ServiceAccount under the chess-tactics-bgm-sync UAMI (tofu output
 # `bgm_sync_identity_client_id`); while clientId is empty, nothing renders. Prod only.
 bgmSync:
-  clientId: ""
+  clientId: "f0afdc53-8912-468a-8eb6-ffb72a7f4ced"
   schedule: "17 * * * *"
 
 # Private content-addressed PNG storage for live Unit Studio assets. The backend
