@@ -148,8 +148,9 @@ npm run check   # node checks + vitest + tsc
 CI comes from pipeline-templates' suites (its `fleet.json` entry, ADR-0645): on a pull
 request the web-app suite runs each package's `npm run lint` and `npm test` (the backend
 against a PostgreSQL service it starts) and builds the image and runs its `--self-test`,
-each only when its inputs changed; a pull request that changes only Markdown runs only
-the Markdown guards (`.forgejo/workflows/checks.yml`).
+each only when its inputs changed; every pull request runs the Markdown guards, the
+declared check `docs` in `ci/checks.json` (`frontend/scripts/check-docs.mjs`), so a pull
+request that changes only Markdown is checked too.
 
 ## Deploy
 

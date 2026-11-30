@@ -1,0 +1,3 @@
+{
+  "docs": {"run": ["node", "frontend/scripts/check-docs.mjs"], "platform": "linux"}
+}
