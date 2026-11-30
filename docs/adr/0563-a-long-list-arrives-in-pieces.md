@@ -79,7 +79,7 @@ thread for a second and pass all of them.
 
 That is the gap this closes:
 
-```
+```sh
 npm run verify:no-freeze -- '<url>' --click '<css>' [--budget <ms>]
 ```
 

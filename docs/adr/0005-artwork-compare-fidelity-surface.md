@@ -4,6 +4,8 @@ date: 2026-06-25
 deciders: Nelson, Claude
 ---
 
+# ADR-0005: A permanent in-app art-vs-live compare surface
+
 > **Navigation superseded by [ADR-0058](0058-every-route-is-click-reachable.md) (2026-07-03).**
 > The compare *surface* stands — the decision to keep a permanent in-app art-vs-live
 > comparator is unchanged. What changed is only *where it lives*: it is no longer a
@@ -11,8 +13,6 @@ deciders: Nelson, Claude
 > `artworkcompare` Viewer kind (`ArtworkCompareLab`), reached from the Pages catalog's
 > "Compare to art" affordance, with `/artwork-compare` kept as a deep-link alias. Everything
 > below about *what it does and why* remains in force.
-
-# ADR-0005: A permanent in-app art-vs-live compare surface
 
 ## Context and Problem Statement
 

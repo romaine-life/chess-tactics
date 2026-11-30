@@ -42,7 +42,7 @@ things follow from that, and the first attempt at this ADR got both wrong:
 **A live Run card row measures the lane it was given and prints the tuned share of the largest 5:7
 face that fits it in both axes.** One shared `RunCardRow` owns that for both screens:
 
-```
+```text
 fits       = min((lane width - gutters) / cards, lane height x 5/7)
 card width = floor(min(ceiling, fits x size%))
 ```

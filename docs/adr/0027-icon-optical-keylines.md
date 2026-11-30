@@ -4,6 +4,8 @@ date: 2026-06-27
 deciders: Nelson, Claude
 ---
 
+# ADR-0027: Shape-varied icon sets are placed by per-shape optical keyline within the canonical canvas
+
 > **Section C's keyline table superseded by
 > [ADR-0560](0560-main-menu-marks-share-one-ink-box-and-one-centre.md) (2026-08-09),
 > for the main-menu set only.** Those five marks stack in one column at a fixed seat,
@@ -19,8 +21,6 @@ deciders: Nelson, Claude
 > Section C.1's "clean downscale with no reforge" and the LANCZOS "re-pack, not
 > re-forge" production method do not: scaled results are calibration briefs for
 > native regeneration.
-
-# ADR-0027: Shape-varied icon sets are placed by per-shape optical keyline within the canonical canvas
 
 Refines [ADR-0026](0026-ui-kit-icon-canvas.md) — the canonical **64×64** icon canvas
 — for icon sets whose glyphs have **very different aspect ratios**, like the carved
@@ -82,7 +82,7 @@ so it uses a raised keyline band that fills toward the canvas margin (not the ~4
 safe area) — equal optical mass is preserved, only the baseline scale is lifted:
 
 | Icon | Shape class | Hero keyline (on the 64 canvas) |
-|---|---|---|
+| --- | --- | --- |
 | route-map | **full / square** | fill to **52** on the long axis (largest — a full form reads lightest) |
 | blade | **tall / pointed** | grow height to **56** (into the margin) |
 | gear | **round / full** | fill to **52** on the long axis (a round/full form reads lightest) |

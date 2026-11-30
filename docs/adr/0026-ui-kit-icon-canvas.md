@@ -4,13 +4,13 @@ date: 2026-06-27
 deciders: Nelson, Claude
 ---
 
+# ADR-0026: UI-kit icons live on one canonical 64×64 centered canvas, with a normalized safe area the forge enforces
+
 > **Display-scaling clause superseded by
 > [ADR-0076](0076-scaling-is-calibration-production-art-is-native-1x.md) (2026-07-10).**
 > The canonical `64×64` canvas, safe area, padding, and dimension guard stand.
 > Section D no longer authorizes serving that one source downscaled in smaller
 > production roles; scaling may calibrate those roles, which then need native pixels.
-
-# ADR-0026: UI-kit icons live on one canonical 64×64 centered canvas, with a normalized safe area the forge enforces
 
 Generalizes [ADR-0007](0007-brand-shield-baseline-size-and-placement.md)'s
 "art is centered in a fixed canvas with equal margins" reasoning — decided there
@@ -71,7 +71,7 @@ bounding box.**
 ### A. The canonical canvas — `64×64`, centered, equal margins
 
 | Property | Value |
-|---|---|
+| --- | --- |
 | Canvas | `64×64` transparent PNG, every kit content icon |
 | Placement | glyph centered; equal left/right and top/bottom margins |
 | Rendering | per [ADR-0014](0014-ui-chrome-low-fidelity-aesthetic.md) (low-fi, chunky); this ADR governs only the box |

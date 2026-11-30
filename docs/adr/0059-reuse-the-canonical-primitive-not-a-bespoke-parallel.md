@@ -70,13 +70,13 @@ Rules:
 - **Tile-board render:** `BoardLabBoard` → `TileGrid` — `frontend/src/render/`. THE single place
   that turns `(x,y)` into a positioned tile; takes `boardZoom`/`boardPan`. Board generation is
   `solveSocketBoard` (`frontend/src/core/tileBoardGenerator.ts`).
-- **Multi-cell props / doodads on a board:** `PropSprite` / `DoodadSprite` / `StructureSprite`
-  + `seatTransformPercent` / `propZBracket` — `frontend/src/render/BoardStructure.tsx`.
+- **Multi-cell props / doodads on a board:** `PropSprite` / `DoodadSprite` / `StructureSprite` +
+  `seatTransformPercent` / `propZBracket` — `frontend/src/render/BoardStructure.tsx`.
 - **A unit seated on a tile:** `.board-unit-seat` — `frontend/src/style.css` (the one seat
   geometry shared by game board + Studio).
 - **Studio surfaces:** the `catalogCategories` registry + `ViewerKind` render chain in
-  `frontend/src/ui/TilePreview.tsx`; the shell is `.al-lab-main` + one `.tileset-view-controls`
-  + a `header` slot. Editors are Viewer kinds; browsing is a catalog category (ADR-0058).
+  `frontend/src/ui/TilePreview.tsx`; the shell is `.al-lab-main` + one `.tileset-view-controls` +
+  a `header` slot. Editors are Viewer kinds; browsing is a catalog category (ADR-0058).
 - **Tuning / dressing controls:** `SliderRow` (built-in ↺ via `dflt`) + `ctlReset` —
   `frontend/src/ui/dressing/SliderRow.tsx`; Reset-to-authoritative per ADR-0057.
 - **Chrome (frames/buttons/panels):** the single 9-slice registry (`config/nine-slice-registry.json`)

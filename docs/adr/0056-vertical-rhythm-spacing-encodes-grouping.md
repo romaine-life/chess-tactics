@@ -31,7 +31,7 @@ section gaps) but nothing binds *grouping* to them, which is how a rail can be f
 gap = weaker relation, always:**
 
 | Relation | Token | Compact |
-|---|---|---|
+| --- | --- | --- |
 | Tight pair (label→value inside one box, readout lines) | `--ds-inline-tight` | 4px |
 | Rows within a section (incl. heading → its own content) | `--ds-stack` | 8px |
 | Between sections (cards, heading-topped groups) | `--ds-gutter` | 12px |

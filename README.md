@@ -149,7 +149,7 @@ CI comes from pipeline-templates' suites (its `fleet.json` entry, ADR-0645): on 
 request the web-app suite runs each package's `npm run lint` and `npm test` (the backend
 against a PostgreSQL service it starts) and builds the image and runs its `--self-test`,
 each only when its inputs changed; a pull request that changes only Markdown runs only
-the Markdown guards (`.forgejo/workflows/checks.yml`).
+the Markdown guards (`.forgejo/workflows/checks.yaml`).
 
 ## Deploy
 

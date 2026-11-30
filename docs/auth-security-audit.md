@@ -57,6 +57,7 @@ returns a refresh token **only** when `offline_access` is among the requested sc
 ```js
 refresh_token: requestedScopes.includes("offline_access") ? refreshToken : void 0,
 ```
+
 — `better-auth/dist/plugins/oidc-provider/index.mjs:657`
 
 So `applyTokenCookies` receives `refresh_token: undefined`, the `__Host-chess-tactics-refresh`
@@ -230,7 +231,7 @@ remove the protection silently, and no check would fail.
 
 **A proper BFF: the browser holds a session identifier, the backend holds the tokens.**
 
-```
+```text
 browser ──__Host-chess-tactics-session (opaque id, HttpOnly/Secure)──▶ Chess Tactics backend
                                                                             │
                                                           auth_sessions row (Postgres)

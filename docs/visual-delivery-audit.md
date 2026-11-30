@@ -207,4 +207,3 @@ authoring composition may not serve ordinary presentation. Thumbnail persistence
 one explicit mutation/versioning decision covering official levels, user canonical levels,
 authorized working-copy cards, and public maps. Those decisions should be recorded before
 the P0 migrations rather than embedded silently in endpoints.
-

@@ -60,13 +60,13 @@ export type ObjectiveType = 'capture-all' | 'capture-king' | 'rival-kings' | 'su
 Display names (single source of truth in `core/objectives.ts`; every UI label map that
 duplicated objective strings is deleted in favor of these):
 
-| id             | name (`MODE_NAME`)  | win rule                                                                  |
-| -------------- | ------------------- | ------------------------------------------------------------------------- |
-| `capture-all`  | Last Man Standing   | wipe the other side (core last-side-standing already enforces this)       |
-| `capture-king` | King Assault        | exactly ONE side fields a King; that side loses the moment it falls; the kingless side loses by wipe |
-| `rival-kings`  | Rival Kings         | both sides field one King; first King captured decides (capture, not checkmate — check is still unimplemented, per `docs/game-concept.md`) |
-| `survive`      | Survive             | player outlasts `surviveTurns` player-turns (NEW schema field, default 8) |
-| `reach`        | Reach               | a living player piece reaches an `objective` zone tile (back-rank default when unauthored) |
+| id | name (`MODE_NAME`) | win rule |
+| --- | --- | --- |
+| `capture-all` | Last Man Standing | wipe the other side (core last-side-standing already enforces this) |
+| `capture-king` | King Assault | exactly ONE side fields a King; that side loses the moment it falls; the kingless side loses by wipe |
+| `rival-kings` | Rival Kings | both sides field one King; first King captured decides (capture, not checkmate — check is still unimplemented, per `docs/game-concept.md`) |
+| `survive` | Survive | player outlasts `surviveTurns` player-turns (NEW schema field, default 8) |
+| `reach` | Reach | a living player piece reaches an `objective` zone tile (back-rank default when unauthored) |
 
 Stored ids stay untouched **deliberately**: `capture-all` ≡ Last Man Standing and
 `capture-king` ≡ King Assault semantically; renaming ids buys nothing but a data

@@ -8,13 +8,13 @@ text provenance, but they are not a substitute for archiving the bytes actually 
 
 **Archive a provider model** (no durable local source tree is written):
 
-```
+```sh
 node frontend/scripts/fetch-ph-model.mjs <slug> --api-base <backend> [--resolution 1k]
 ```
 
 **Fetch an exact archived source into an OS temporary render workspace:**
 
-```
+```sh
 node frontend/scripts/live-media-admin-client.mjs fetch-source \
   --api-base <backend> \
   --source-path providers/polyhaven/<slug>/<file> \
@@ -25,7 +25,7 @@ node frontend/scripts/live-media-admin-client.mjs fetch-source \
 **Render the halves** into that temporary workspace, then upload each output as a
 candidate for its canonical semantic slot (rendering never writes runtime pixels to Git):
 
-```
+```sh
 blender -b -P docs/art/doodad-concepts/render_doodad_gltf.py -- <out.png> <gltf> <scale> <back|front>
 ```
 
@@ -55,13 +55,15 @@ House art is STYLIZED, never photoreal (he reads scanned-mesh renders as "too re
 
 1. **Low-poly stylized mesh → Blender render** (e.g. `cottage`). Render uncut into a generous frame,
    then crop-to-content + measure the foot anchor (PIL `alpha.getbbox()`):
-   ```
+
+   ```sh
    # scales by horizontal FOOTPRINT (not largest-dim, which clipped boxy houses); handles
    # .blend (open it) / .fbx / .obj / .gltf; relinks + auto-wires textures from <texdir>:
    blender [scene.blend] -b -P docs/art/doodad-concepts/render_prop_mesh.py -- \
      <out.png> <none|mesh.fbx|.obj|.gltf> <footprint~1.1> full <none|x90|autoz> <texdir> <FW> <FH> [TZ] [facing]
    # then: crop to alpha bbox + ~10px margin, anchor = (bbox center-x, bbox bottom). Set def.sprite.
    ```
+
    `facing` is one of the canonical eight board directions (`south`, `south-west`, `west`,
    `north-west`, `north`, `north-east`, `east`, `south-east`). Keep the camera fixed and invoke
    the recipe once per facing. For authored split art, render both `back` and `front` for each
@@ -75,11 +77,13 @@ House art is STYLIZED, never photoreal (he reads scanned-mesh renders as "too re
    enable that extension before rendering a `.3ds` source.
 2. **Photoreal mesh → gated Codex RESTYLE** (e.g. `cabin`, `lodge`). Keep the real shape/iso, re-skin
    to pixel-art. Render a Blender capture as above, then:
-   ```
+
+   ```sh
    node frontend/scripts/forge-prop-restyle.mjs <capture.png> [attempts] -- \
      --api-base <backend> --cookie <cookie> --slot <slot> \
      --domain prop --role sprite --label <label>
    ```
+
    This goes through `codex-imagegen.mjs` → `imageGenVerdict` (rollout `image_generation_call`), so a
    code-drawn run is REJECTED (never call `codex.exe` raw). The command uses an OS-temporary
    workspace, converts flat green to alpha, and uploads the result directly as a non-active live
@@ -91,14 +95,14 @@ House art is STYLIZED, never photoreal (he reads scanned-mesh renders as "too re
 Canonical output slots are `/assets/props/<propId>/{back,front}.png` (flat sprites use the
 same image for both halves). The URL is backend-resolved; it is not a repository path.
 
-| prop id | kind  | footprint | pipeline | source mesh (CC0) | notes |
-|---------|-------|-----------|----------|-------------------|-------|
-| oak     | tree  | 2×2       | Blender render (glTF) | `island_tree_01` (Poly Haven) | **NOT READY** — still photoreal; needs the Codex restyle to match the stylized houses |
-| cottage | house | 2×2       | low-poly mesh render | `lowvpoly stylized home` (user-supplied `/houses`) | stylized as-is |
-| cabin   | house | 2×2       | Codex restyle of capture | `forest-loner` `house_final.fbx` (user-supplied) | photoreal cabin → pixel-art restyle |
-| lodge   | house | 2×2       | Codex restyle of capture | `forest-house` `nice_house.blend` (user-supplied) | photoreal green-roof → pixel-art restyle |
-| rock    | rock  | 1×1       | Codex restyle of capture | `boulder-rock-3d-model-free` `Meshy_AI_Layered_Mossy_Boulder…glb` (user-supplied `/rocks`) | 1×1 blocking obstacle — the placeable rock (mossy layered). 40px native @ `scale 1` baseline |
-| fieldstone | rock | 1×1     | Codex restyle of capture | `lone-granite-boulder-stone` `round-boulder.fbx` (user-supplied `/rocks`) | 1×1 blocking obstacle — round weathered boulder. 51px native @ `scale 1` baseline. NOT named `granite`: that id is the obstacle-piece sprite variant (`/assets/units/rock/granite/`), a separate system |
+| prop id | kind | footprint | pipeline | source mesh (CC0) | notes |
+| --- | --- | --- | --- | --- | --- |
+| oak | tree | 2×2 | Blender render (glTF) | `island_tree_01` (Poly Haven) | **NOT READY** — still photoreal; needs the Codex restyle to match the stylized houses |
+| cottage | house | 2×2 | low-poly mesh render | `lowvpoly stylized home` (user-supplied `/houses`) | stylized as-is |
+| cabin | house | 2×2 | Codex restyle of capture | `forest-loner` `house_final.fbx` (user-supplied) | photoreal cabin → pixel-art restyle |
+| lodge | house | 2×2 | Codex restyle of capture | `forest-house` `nice_house.blend` (user-supplied) | photoreal green-roof → pixel-art restyle |
+| rock | rock | 1×1 | Codex restyle of capture | `boulder-rock-3d-model-free` `Meshy_AI_Layered_Mossy_Boulder…glb` (user-supplied `/rocks`) | 1×1 blocking obstacle — the placeable rock (mossy layered). 40px native @ `scale 1` baseline |
+| fieldstone | rock | 1×1 | Codex restyle of capture | `lone-granite-boulder-stone` `round-boulder.fbx` (user-supplied `/rocks`) | 1×1 blocking obstacle — round weathered boulder. 51px native @ `scale 1` baseline. NOT named `granite`: that id is the obstacle-piece sprite variant (`/assets/units/rock/granite/`), a separate system |
 
 Historically, house and rock source archives arrived in repo-root staging folders outside Git.
 That workflow is retired: any surviving staging archive must be uploaded as a private source

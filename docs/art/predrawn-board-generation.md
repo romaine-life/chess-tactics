@@ -80,7 +80,7 @@ definition/reference pair is diagnostic input, not an alternate authority and
 never creates an input-less model handoff or silently substitutes for the exact
 server-bound Generation Reference.
 
-### Named comparative refinement
+## Named comparative refinement
 
 After owner review identifies one localized miss in an otherwise useful
 candidate, [ADR-0156](../adr/0156-named-predrawn-candidate-refinements-are-separate-non-isolated-branches.md)

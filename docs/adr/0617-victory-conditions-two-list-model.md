@@ -88,7 +88,7 @@ wrapper that expands the preset then evaluates it. Both the preset and authored 
 through the same `evaluateVictory`, so there is a single evaluator.
 
 | Preset (stored id) | `win` | `lose` |
-|---|---|---|
+| --- | --- | --- |
 | `capture-all` | `eliminate(enemy)` | `eliminate(player)` |
 | `capture-king` (enemy's King) | `eliminate(enemy,{king})` | `eliminate(player)` |
 | `capture-king` (your King) | `eliminate(enemy)` | `eliminate(player,{king})` |

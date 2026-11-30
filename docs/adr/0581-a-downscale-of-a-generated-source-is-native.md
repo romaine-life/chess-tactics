@@ -43,7 +43,7 @@ the resampler was handed."*
 status, no slot allowlist, nothing per-batch:
 
 | field | rule |
-|---|---|
+| --- | --- |
 | `sourceKind` | `generation` or `render`. A closed set. |
 | `native1x` / `spatialResampling` | `true` / `false` — a supersampled downscale **is** native |
 | `sourceWidth` / `sourceHeight` | strictly larger than the output in at least one axis, never smaller in either |

@@ -1,6 +1,7 @@
 # Board render contract (fixed-camera isometric sprites)
 
 ## Camera
+
 The skirmish board is a **fixed isometric** view — the camera does **not** rotate, tilt,
 or free-orbit (locked for the time being). This is the load-bearing decision: because the
 viewing angle never changes, the board is a **2D sprite compositor**, not a runtime 3D
@@ -212,6 +213,7 @@ carried-forward facing derivation; and
 admission and canonical board-grid projection.
 
 ## The grid is logical, not a visual cage
+
 A cell is a **gameplay address** (which square a piece occupies; what tessellates with
 what). The **art anchored to that cell may spill out of it.** This is already true of
 units — a king sprite towers far above its tile; a rook keep is a whole fortress. Tiles
@@ -221,6 +223,7 @@ isometric-tilemap technique (Unity supports taller-than-cell tiles overlaying ne
 plus props/trees/elevated ground).
 
 ### The three real constraints
+
 1. **Consistent contact footprint.** The *ground plane* where a tile meets its neighbors
    and where a unit stands is the same clean diamond on every tile (the 96×140 calibration
    — diamond ~96px wide, equator ~y27). Bumps and doodads live **above** that plane; they
@@ -232,6 +235,7 @@ plus props/trees/elevated ground).
    for now.
 
 ## Tiles, concretely
+
 Tiles are 3D-rendered sprites (same pipeline as units), NOT flat textures painted on a
 block. Use the packs' full content: **displacement/height maps** for real surface relief,
 **normal maps** for micro-detail, and the **3D models / alpha grass cards** for protruding

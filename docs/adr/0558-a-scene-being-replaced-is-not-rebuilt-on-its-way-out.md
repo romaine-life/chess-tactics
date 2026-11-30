@@ -32,7 +32,7 @@ The cause is one missing suffix. `App` renders one scene layer while settled and
 replacement overlaps, and those layers are keyed differently:
 
 | | key |
-|---|---|
+| --- | --- |
 | settled (single) | `` `${sceneLayerKey(mountedScene)}#${scene.retryEpoch}` `` |
 | overlap — outgoing | `` sceneLayerKey(scene.current) `` |
 | overlap — incoming | `` `${sceneLayerKey(scene.destination)}#${scene.retryEpoch}` `` |
@@ -64,7 +64,7 @@ key does not change as the overlap collapses back to a single layer.
 Layer keys become:
 
 | | key |
-|---|---|
+| --- | --- |
 | single, mounting the destination | `` `${sceneLayerKey(destination)}#${retryEpoch}` `` |
 | single, mounting the committed scene | `` `${sceneLayerKey(current)}#${committedEpoch}` `` |
 | overlap — outgoing | `` `${sceneLayerKey(current)}#${committedEpoch}` `` |
@@ -93,7 +93,7 @@ the player watches during every scene replacement in the app.
   participants go back to unresolved, which is the same defect wearing its loading card, and when
   the click drove no transition at all, so a rotted selector cannot pass silently.
 
-  ```
+  ```sh
   npm run verify:scene-retention -- '<battle-victory-craft-url>' --click '[data-testid="run-battle-rewards"]'
   ```
 

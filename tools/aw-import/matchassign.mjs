@@ -48,7 +48,7 @@ for (const k of kept) {
   const confident = a ? (sameDim === 1 || a.iou > 0.3) : false;
   out['0x' + k.off.toString(16)] = a ? { hc: a.hc, name: HC_NAMES[a.hc], chapter: chapter(a.hc), iou: +a.iou.toFixed(2), confident } : { hc: null };
 }
-fs.writeFileSync('hcmap.json', JSON.stringify(out, null, 0));
+fs.writeFileSync('hcmap.json', JSON.stringify(out, null, 0) + '\n');
 console.log('offset            HC  name                    chapter        iou   confident');
 for (const [off, v] of Object.entries(out).sort((a, b) => (a[1].hc || 99) - (b[1].hc || 99)))
   console.log(`${off.padEnd(10)} HC${String(v.hc).padStart(2, '0')}  ${(v.name || '?').padEnd(22)} ${(v.chapter || '').padEnd(13)} ${String(v.iou).padEnd(5)} ${v.confident ? 'yes' : 'NO — verify'}`);

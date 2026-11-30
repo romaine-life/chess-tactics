@@ -47,7 +47,7 @@ states that it costs nothing, so it cannot be read as the Run's paid Undo.
 the whole reason it can exist for free:
 
 | | `undoPromotionMove` | `undoLastPlayerMove` (ADR-0556) |
-|---|---|---|
+| --- | --- | --- |
 | What it takes back | a move that was never applied | a move that was played |
 | Price | nothing | 10 gold tenths |
 | Where it works | any Battle, including netplay | a Run Battle only |

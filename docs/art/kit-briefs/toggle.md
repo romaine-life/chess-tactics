@@ -26,9 +26,9 @@ non-integer upscale). Replace them with crisp, native-size art.
 Two PNGs — the **same pill geometry**, two states:
 
 | File | State | Knob | Label |
-|---|---|---|---|
-| `toggle-on.png`  | on  | bright blue, **right** third | white `ON`, left-center |
-| `toggle-off.png` | off | dim slate, **left** third   | muted grey `OFF`, right-center |
+| --- | --- | --- | --- |
+| `toggle-on.png` | on | bright blue, **right** third | white `ON`, left-center |
+| `toggle-off.png` | off | dim slate, **left** third | muted grey `OFF`, right-center |
 
 The OFF state is the ON state with the knob slid left, the fill dimmed, and the
 border/label desaturated — same outer pill, mirrored knob.

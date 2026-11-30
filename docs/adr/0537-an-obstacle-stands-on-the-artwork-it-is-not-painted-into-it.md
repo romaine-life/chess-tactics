@@ -153,7 +153,7 @@ substitution for motion an op list cannot describe. Supplying one starts the rep
 falling rock costs a repaint per frame rather than a whole board rebuild per frame, and the caller
 clears it when the motion ends.
 
-### Verification
+### Verification of the addendum
 
 - `npm run shot` on an AI board: a marked rock draws in the editor, an unmarked one does not.
 - `capture-board-assembly.mjs` gained `--click-cell x,y --cols n`, which performs a real placement

@@ -7,7 +7,7 @@ description: Set up this worktree's named dev environment for chess-tactics. Use
 
 Run once, at the start of the session:
 
-```
+```bat
 bin\codex-worktree-setup.cmd
 ```
 

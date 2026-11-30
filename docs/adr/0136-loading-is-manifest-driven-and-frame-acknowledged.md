@@ -79,4 +79,3 @@ frame acknowledgement rather than a local fetch/decode proxy.
 - [ADR-0071](0071-the-deliverable-is-the-instrument.md)
 - [ADR-0085](0085-runtime-assets-are-live-storage-backed.md)
 - [ADR-0106](0106-installed-content-is-database-owned.md)
-

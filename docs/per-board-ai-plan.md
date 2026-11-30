@@ -10,10 +10,10 @@ living plan; specific decisions inside it may later be pinned as ADRs._
 
 Deliver a **complete, robust, per-board AI feature**. Each board gets the **cheapest eval
 that plays it well, fit from that board's own self-play games** — and for the smallest
-boards that may be *bare search with no tuned eval at all*. We follow **Stockfish's shape**
+boards that may be _bare search with no tuned eval at all_. We follow **Stockfish's shape**
 (search backbone + a fitted/learned evaluation; never a policy net). The near-term work is
 to **actually use the self-play data we already generate and currently throw away**, via
-**Texel tuning**, with **heavy inspection tooling** so the owner can *see and poke* what the
+**Texel tuning**, with **heavy inspection tooling** so the owner can _see and poke_ what the
 algorithm derived. First practice slice: derive and inspect an eval for **Break the Line**
 (`off-l-break-line`).
 
@@ -24,12 +24,12 @@ algorithm derived. First practice slice: derive and inspect an eval for **Break 
 - **Per-board AI.** Lessons of one board don't transfer; a unit's value and importance
   depend on that board's features (size, shape, terrain, objective, roster).
 - **Right-sized.** We do **not** want a heavyweight eval engine for a trivial board. A board
-  only *earns* a more expressive eval when it is big/long enough to justify one.
+  only _earns_ a more expressive eval when it is big/long enough to justify one.
 - **A delivered feature, judged by playing and inspecting it** — not a lecture, not a
   metrics dashboard for its own sake. The opponent is still "normal game AI": a felt
   presence that visibly understands its board.
-- **The owner learns by doing and seeing.** Inspection tools that expose *what the eval
-  derived and why* are a first-class part of the deliverable, not a follow-up.
+- **The owner learns by doing and seeing.** Inspection tools that expose _what the eval
+  derived and why_ are a first-class part of the deliverable, not a follow-up.
 
 ---
 
@@ -44,7 +44,7 @@ cross-board knowledge and no knobs).
 algorithm — is the binding constraint:**
 
 | | Stockfish | Us |
-|---|---|---|
+| --- | --- | --- |
 | Problems | **one** game | **many** boards, each its own problem |
 | Data per problem | oceans (billions of positions) | a **puddle** (small, short games) |
 
@@ -53,7 +53,7 @@ Consequences that drive every choice below:
 - The eval must be **low-capacity** (few parameters) for most boards, or there isn't enough
   data to fit it without overfitting noise.
 - A board **earns** expressiveness only when it can **generate the data to fit it**.
-  Right-sizing is *forced by data*, not just taste.
+  Right-sizing is _forced by data_, not just taste.
 
 ---
 
@@ -62,14 +62,14 @@ Consequences that drive every choice below:
 The rung-1..5 ladder mashes two independent axes together. Keeping them separate is what
 makes the path clear:
 
-- **Training method** — *how you get the numbers:* authored → SPSA → **Texel** → TDLeaf.
-- **Eval expressiveness** — *how much the eval can say:* one value per piece type →
-  **piece-square tables** (value depends on *where*) → **NNUE** (nonlinear interactions).
+- **Training method** — _how you get the numbers:_ authored → SPSA → **Texel** → TDLeaf.
+- **Eval expressiveness** — _how much the eval can say:_ one value per piece type →
+  **piece-square tables** (value depends on _where_) → **NNUE** (nonlinear interactions).
 
 The per-board goal ("units have unique value/importance per board") lives on the
 **expressiveness** axis **plus fitting per board**. **TDLeaf (rung 3) is only a different
-way to fit the same ~14 numbers** — it buys *no* extra per-board expressiveness, is noisier,
-and is the hardest to *watch*. So it is **off the critical path** (an optional RL learning
+way to fit the same ~14 numbers** — it buys _no_ extra per-board expressiveness, is noisier,
+and is the hardest to _watch_. So it is **off the critical path** (an optional RL learning
 detour), and we do **not** "skip to rung 3."
 
 _Update 2026-07-09: superseded for VALUE LEARNING — from-scratch TD self-play value learning
@@ -97,7 +97,7 @@ is now the lead direction; see the TD note in §5._
   fallback. **Adopt-to-live is already wired.**
 
 **The gap (the whole reason for this plan):** every path above reduces a self-play game to a
-**scalar** (win/draw/loss → match score). SPSA is a *black-box optimizer* — it never looks
+**scalar** (win/draw/loss → match score). SPSA is a _black-box optimizer_ — it never looks
 inside a game. The **position corpus is generated and discarded** (retained only, and
 ephemerally, for the inspection replay UI). **Nothing consumes position-level data as
 training data.** That is the "we get data from lots of runs but do nothing with it."
@@ -155,12 +155,12 @@ surface is owed before this reads as delivered.
 - **The fix is imbalanced opening books — already built.** This is exactly what Stockfish /
   Fishtest did: as engines drew more, they moved to **UHO (Unbalanced Human Openings)**
   books so games come out decisive. A tilted start → decisive result → more signal per game.
-  Prefer imbalanced **openings** (decisive *from the position*, clean labels) over a
-  deliberately **weakened AI** (decisive *from blunders*, noisier labels). Both work.
+  Prefer imbalanced **openings** (decisive _from the position_, clean labels) over a
+  deliberately **weakened AI** (decisive _from blunders_, noisier labels). Both work.
 - **Label-split readout.** The first thing every fit shows is the corpus win/draw/loss split,
   live. If too drawish, turn up the opening imbalance. It is a **readout, not a gate**.
 - **Bonus — draws are evidence for per-board values.** A drawn game where a side was up a
-  bishop is *direct evidence the bishop does not convert on this board*. That ½ label is
+  bishop is _direct evidence the bishop does not convert on this board_. That ½ label is
   literally the data teaching "a boxed bishop here is worth less than 3."
 
 ---
@@ -174,13 +174,13 @@ Everything below extends the **Training Gym's existing game-inspection / replay 
   authored side-by-side, plus the corpus label split. The first artifact of the loop.
 - **Lens 2 — "Does it think this move/position is better?"** A **per-move eval breakdown**
   on the replay board: at any decision, every legal move annotated with the derived score
-  *and* a term-by-term breakdown (material vs. safety vs. objective-pull) — the *why*, not
-  just the *which*.
+  _and_ a term-by-term breakdown (material vs. safety vs. objective-pull) — the _why_, not
+  just the _which_.
 - **Lens 3 — "Does it find key positions?"** A **critical-position finder** layered on top:
   scan the board's self-play/reachable positions for where the derived eval **swings
   hardest** or where one move is **decisively best** ("only-move" moments); surface them as a
   gallery opened on the real board. (The weight vector has no opinion about "key positions";
-  this lens *extracts* them by querying eval + search — the honest way to answer it.)
+  this lens _extracts_ them by querying eval + search — the honest way to answer it.)
 
 ---
 
@@ -198,13 +198,13 @@ Everything below extends the **Training Gym's existing game-inspection / replay 
   walls) likely **prices below the chess "3"** — the first concrete instance of "a unit's
   value depends on the board's features."
 - **Why it's a good sandbox, not a trivial one:** small enough to eyeball, but `rival-kings`
-  is *not* solved by shallow search (kings are hard to corner in a narrow corridor — an
+  is _not_ solved by shallow search (kings are hard to corner in a narrow corridor — an
   earlier probe drew out at depth 3, converted better deeper), so the derived eval genuinely
-  changes play. The owner will see the eval *do work*.
+  changes play. The owner will see the eval _do work_.
 - **Deliverable:** Texel fit on this board, in the Gym → **Lens 1** (piece-value table +
   label split) as the first visible artifact. Then Lens 2, then Lens 3.
 - **The honest first lesson:** watch the label split. If self-play is too drawish, apply an
-  imbalanced/UHO start (§6). Whether the board can even produce a learnable signal *is* the
+  imbalanced/UHO start (§6). Whether the board can even produce a learnable signal _is_ the
   first real step of the workflow.
 
 ---
@@ -214,7 +214,7 @@ Everything below extends the **Training Gym's existing game-inspection / replay 
 - **The feature** = a per-board pipeline (fit → validate → adopt/ship) + a **right-size
   gate** + the **inspection tools**, applied across the official levels.
 - **"This board needs only search" is an acceptable — even desired — per-board result.** The
-  tools *show* that verdict rather than forcing every board to carry an eval it doesn't need.
+  tools _show_ that verdict rather than forcing every board to carry an eval it doesn't need.
 - **Default posture:** each board is fit **independently** (its own eval), matching "lessons
   don't transfer." Right-sizing handles data-starved tiny boards by **not fitting them**
   (bare search), so the cold-start problem never bites.
@@ -247,7 +247,7 @@ Everything below extends the **Training Gym's existing game-inspection / replay 
 ## Appendix — key files
 
 | Area | File |
-|---|---|
+| --- | --- |
 | Search + eval (rung 1) | `frontend/src/core/ai.ts` |
 | Self-play substrate | `frontend/src/game/selfplay.ts` |
 | SPSA / match scoring / weight encode-decode | `frontend/src/game/tuning.ts` |

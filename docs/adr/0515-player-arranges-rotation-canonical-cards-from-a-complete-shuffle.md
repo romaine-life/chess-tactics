@@ -52,4 +52,3 @@ playable placement loop.
   replace the complete shuffle without reopening card identity or Deployment control.
 - Existing held orientations remain playable during migration, but all future market cards come
   from the 272-card rotation-canonical catalog.
-

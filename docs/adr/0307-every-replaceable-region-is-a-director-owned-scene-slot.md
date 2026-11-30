@@ -82,7 +82,7 @@ protocol**.
 
 Run is one persistent gameplay shell with these authored nested slots:
 
-```
+```text
 run
   run-phase: hydrating | no-active | draft | deployment | battle | shop | victory
     run-workspace: primary | army | lipsana | sell | strategikon

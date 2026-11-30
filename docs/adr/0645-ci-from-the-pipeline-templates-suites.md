@@ -26,7 +26,7 @@ and `tofu.yaml` are gone.
   backend against a PostgreSQL service the suite starts and waits on by its health events, and
   the frontend's guards and type check (`lint`) and vitest (`test`) on Linux. It builds the image
   and runs `--self-test` (`backend/self-check.js`). Each runs only when its inputs changed.
-- `checks.yml` runs the Markdown guards on a pull request that changes Markdown, so a
+- `checks.yaml` runs the Markdown guards on a pull request that changes Markdown, so a
   documentation-only change is checked without the code suites.
 - A merge that changes the application releases `v0.1.N`, pushes the image and opens a pin PR
   on `main` writing the image (tag and digest) and the build provenance (the release commit and

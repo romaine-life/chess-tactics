@@ -73,7 +73,7 @@ panel renders only the controls along the **active path**. Cross-kind navigation
 belongs to Catalog, and Viewer controls belong to the active Viewer, so neither
 can leak or duplicate into the other state.
 
-```
+```text
 workspace controls (Catalog · Lab · Viewer)    ← topbar · always present
 │                                                Catalog/Viewer switch in place;
 │                                                Lab navigates to Level Editor

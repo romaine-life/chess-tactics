@@ -50,6 +50,7 @@ The **Shared contracts** section is authoritative for every interface exchanged 
 The single source of truth is **`frontend/src/core/solver/types.ts`** — pure, DOM-free, dependency-light TypeScript (types + `const` literal arrays + narrowing helpers only, no engine logic). Consumed by the feasibility estimator, retrograde solver, search solver, interactive stepper, cluster worker, DB body patches, the client (`net/solveRuns.ts`), and every panel component. Because the streamed `SolveProgress` shape is patched into a Postgres JSONB `body` and re-read by a polling client (ADR §5), **every type here is JSON-serializable** — no class instances, functions, `Map`/`Set`, or `bigint` on the wire.
 
 Imports (all `import type` except the value-guards it defines):
+
 ```ts
 import type { Level, ObjectiveType, VictoryRules } from '../level';
 import type { BoardSize, GameState, Move, PieceType, Side, Winner } from '../types';
@@ -139,6 +140,7 @@ export interface FeasibilityReport {
   notes: string[];
 }
 ```
+
 Phase 1 MAY add optional fields (`boardCells`, `pieces`, `bytesPerEntry`, `reachableSampleEstimate`) additively; the fields above are the guaranteed cross-phase surface.
 
 ### Mode, bounds, spec (ADR §4/§5)
@@ -396,6 +398,7 @@ export function isSearchStep(s: SolveStep): s is SearchStep { return s.kind === 
 ### Trainer engine bundle re-export (integration seam)
 
 Append to `frontend/src/trainer/engine.ts` so the worker bundle sees the solver vocabulary (only the `const` arrays/helpers are runtime; everything else is `export type`, so nothing pulls DOM into the SSR bundle):
+
 ```ts
 export type {
   Value, Outcome, FeasibilityReport, SolveVerdict, SolveMode, SolveBounds, SolveSpec,
@@ -436,6 +439,7 @@ store/AI/self-play terminal triple, rebuilding rules from only `objective`, or c
 New files under `frontend/src/core/solver/`:
 
 - **`index.ts`** — barrel re-export (the public surface Phase 2/3/4 import). **Must export all three ADR §6 entrypoints** including `solveStepWithPhases` (the draft omitted it — F7/ruling 5):
+
   ```ts
   export type * from './types';
   export { flipOutcome, isRetrogradeStep, isSearchStep, RETROGRADE_PHASES, SEARCH_PHASES, SOLVE_VERDICTS, SOLVE_MODES } from './types';
@@ -448,9 +452,11 @@ New files under `frontend/src/core/solver/`:
   export { toSolverInput } from './input';
   export type { SolverInput } from './input';
   ```
+
   Note: `Value`, `FeasibilityReport`, `SolveResult`, etc. all come from `./types` (the contract), NOT redeclared. `solveStepWithPhases` is the named §7 stepper entrypoint; if the first cut implements it as a coroutine over `runSolve`'s `onProgress`, the named export still exists.
 
 - **`input.ts`** — bridge from an authored `Level` to the solver's working state, reusing `createFromLevel` so the start is byte-identical to self-play/the store. **`ctx` is built the selfplay.ts:80 way (F2): spread `objectiveContextForLevel` then add `kingSide`; `turnsElapsed` is threaded per-position, not stored here.** Also resolves and caches the victory rule set (F1).
+
   ```ts
   import type { Level } from '../level';
   import type { GameState, Vec, Winner } from '../types';
@@ -472,6 +478,7 @@ New files under `frontend/src/core/solver/`:
   ```
 
 - **`encode.ts`** — the position ENCODING/enumeration scheme (the crux). See §"Position key contract" for the canonicalization requirement.
+
   ```ts
   import type { GameState, Piece, PieceType, Side, Vec } from '../types';
   import type { SolverInput } from './input';
@@ -509,17 +516,21 @@ New files under `frontend/src/core/solver/`:
   export function canonicalKey(state: GameState, input: SolverInput): bigint;    // GameState → key
   export function enumerateReachable(input: SolverInput, cap: number): PositionSpace;
   ```
+
   > **Wire-vs-internal key + canonicalization reconciliation:** the contract's `PositionKey = string`. The encoder is fastest with a `bigint` mixed-radix key. Ruling: use `bigint` **internally**; stringify to `PositionKey` (`key.toString()`) only at a phase boundary. The retrograde hot loop operates on **dense `number` ordinals** (`PositionSpace.index`), touching `bigint` only at encode/decode. **Canonicalization (soundness): `canonicalKey` MUST sort occupied cells within each `(side, effective-type)` class before packing**, so interchangeable same-type pieces produce one key (§position key contract). Slot-index-identity keying is the draft's bug — it is order-dependent, inflates the space, and defeats Phase-4 cycle detection. If a target board provably has no two interchangeable same-type same-side pieces, identity keying is a permitted fast path recorded in `notes`; otherwise class-sorted canonicalization is mandatory.
 
 - **`feasibility.ts`** — the instant pre-solve read.
+
   ```ts
   import type { Level } from '../level';
   import type { FeasibilityReport } from './types';   // contract shape (authoritative)
   export function estimateFeasibility(level: Level, opts?: { memoryCapBytes?: number; sampleWalks?: number }): FeasibilityReport;
   ```
+
   Returns the **contract `FeasibilityReport`**. MUST set `enPassantUnsound:true` and downgrade the verdict to at best `hard` when the board can trigger en passant (F6 — see §"En passant").
 
 - **`retrograde.ts`** — the strong solver **and** the shared `runSolve` orchestrator **and** the `solveStepWithPhases` stepper entrypoint (F7/ruling 5).
+
   ```ts
   import type { PositionSpace } from './encode';
   import type { SolverInput } from './input';
@@ -551,9 +562,11 @@ New files under `frontend/src/core/solver/`:
    * the contract. */
   export function solveStepWithPhases(level: Level, bounds: SolveBounds): Iterator<SolveStep> | AsyncIterator<SolveStep>;
   ```
+
   > **`runSolve`/`solveStepWithPhases` ownership reconciliation:** **Phase 1 owns and ships `runSolve` AND `solveStepWithPhases` in `retrograde.ts`.** Phase 4 adds the `mode:'search'` branch inside `runSolve` by delegating to `runWeakSolve`. One dispatcher, one stepper entrypoint. The internal `SolveResultInternal` (typed-array labels + `PositionSpace`) is engine-internal; the public `SolveResult` (contract) is what `runSolve` returns.
 
 - **`ablation.ts`** — piece values by ablation against ground truth. **Ablation is post-solve best-effort and budget-aware (see Risks): it re-solves once per removable non-king slot (N× the base solve), which can dominate wall-clock. It runs only within remaining budget and sets `PieceValueReport.partial:true` if it runs out. Each ablated board is rebuilt from the `Level` and re-run through `toSolverInput`/`enumerateReachable` (a FRESH slot map), never by poking the existing `SolverInput` (which would desync slot indices).**
+
   ```ts
   import type { Level } from '../level';
   import type { Value, PieceType, SolveBounds } from './types';   // Value from contract
@@ -569,6 +582,7 @@ New files under `frontend/src/core/solver/`:
   }
   export function pieceValuesByAblation(level: Level, remainingBudget: SolveBounds, seed?: number): AblationResult;
   ```
+
   `pieceValuesByAblation` maps to the contract `PieceValueReport`/`PieceValueEntry` when surfaced through `SolveResult.pieceValues`.
 
 - **`solver.test.ts`** (splittable into `retrograde.test.ts`/`feasibility.test.ts`/`encode.test.ts`).
@@ -636,7 +650,7 @@ Build the ADR §7 learning surface: an in-browser, phase-decomposed, determinist
 
 **The load-bearing reconciliation:** this is DEV tooling, so — exactly like Game Lab (`ui/GameLab.tsx`) and the Training Gym (`ui/Gym.tsx`) — it lives **inside the one Studio** as a `catalogCategories` entry + a `ViewerKind`, reached by clicking its catalog card → "Open Solver" (ADR-0058). It is **NOT** bender's standalone app shell and does **NOT** import bender's `colors.ts` (chess-tactics has none). Styling is a scoped inline CSS string like `GYM_CSS`/`GL_CSS`. Out of scope: the `core/solver/*` engine (Phase 1), the cluster Run tab (Phase 3), Search-mode phases (Phase 4).
 
-### Files
+### Files (Phase 2)
 
 New — stepper engine adapter under `frontend/src/lab/solver/` (browser-only machinery, beside `lab/gymStep.ts`; NOT the pure `core/solver/` engine):
 
@@ -664,9 +678,11 @@ New — stepper engine adapter under `frontend/src/lab/solver/` (browser-only ma
 - **`animationClock.ts`** — rAF fractional playhead, **reused verbatim** from bender's `animation-clock.ts` (domain-agnostic): `start`/`stop`/`setSpeed`/`setPlayhead`/`stopAtNextBoundary`/`startSweep`/`finishSweepImmediate`/`reset`, `onBoundary`/`onTick`/`onSweepComplete`, `maxPlayhead`, `playhead`, `running`.
 
 New — driving hook:
+
 - **`useSolverStepper.ts`** — binds buffer+clock+undo/redo (mirrors bender's `use-buffered-algorithm.ts`). Refs: `bufferRef`, `clockRef`, `undoStackRef: HistorySnapshot[]`, `redoStackRef: WalkthroughPhaseStep[]`, `chartPlayheadRef`, `allStepsRef`. React state (boundary-only): `running`, `speed`, `phase`, `sweepIndex`, `solvedCounts` (`{win,loss,draw,undecided}`), `rootBounds`, `viewState`, `phaseTrace`, `solved`, `canGoBack`, `lastStepHistory`. Actions: `start(config)`, `resume()`, `pause()`, `step()`, `stepN(count)`, `goBack()`, `reset()`, `setSpeed(uiSpeed)`, `setClockSpeed(uiSpeed)`, `setCaptureSteps(enabled)`. `interface HistorySnapshot { solverSnapshot: SolverSnapshot; stepsLength: number }`, `const MAX_UNDO = 50`.
 
 New — UI under `frontend/src/ui/`:
+
 - **`Solver.tsx`** — the Studio catalog + viewer, structured exactly like `GameLab.tsx`/`Gym.tsx`.
   - `export function SolverCatalog({ search, selected, onSelect })` — copy of `GameLabCatalog` (levels grid, `LevelThumbnail`, `useCampaigns`/`ensureCampaignsHydrated`, `MODE_NAME`).
   - `export function SolverViewer({ levelId, header })` — the bench. Tab state `tab: 'feasibility' | 'step' | 'run' | 'results' | 'glossary'` (segmented control like Gym's `.gym-modebar`; ADR §7 tabs). **Feasibility tab**: `estimateFeasibility(level)` → renders `FeasibilityReport` (state-space upper bound, branching, est. memory, verdict + ETA, en-passant refusal note if any) + bounds config + **Play**. **Step tab** (the star): `<PhaseBar>`, `<SolverControls>`, the current-phase panel, and the **board** (`ViewPane kind="board"` + `StudioReadOnlyBoard`) with the `Propagate` frontier highlighted. **Run tab**: mounts Phase 3's `<SolveRuns level={level} />` (Phase 3 provides the component; this tab is the mount point). **Results tab**: proven value + partial tablebase summary + piece values (reads the same `body` shape Phase 3 persists). **Glossary tab**: static term list (retrograde analysis, tablebase, win-distance/DTM, weak/strong solve, minimax back-up rule, fixpoint, GHI). Inline `const SOLVER_CSS = \`…\`` scoped to `.solver-main` etc.
@@ -677,6 +693,7 @@ New — UI under `frontend/src/ui/`:
 - **`ui/solver/FrontierBoard.tsx`** (or inline) — takes `SolverViewState` → `EditorBoard` for `StudioReadOnlyBoard`, overlaying the frontier. Uses `levelToEditorBoard(level)` + `unitsForGamePieces(...)` (from `core/levelBoard.ts`, the GameLab/Gym replay path) + a highlight layer for newly-solved cells.
 
 Modified — the single Studio registration point **`ui/TilePreview.tsx`** (mirrors the existing `gamelab`/`gym` wiring; ADR-0058 click-reachability). **Anchor every edit by SYMBOL, not by line number — `TilePreview.tsx` is large and line numbers drift; a cold agent following stale line numbers edits the wrong spot.** The ten edits:
+
 1. Import `import { SolverCatalog, SolverViewer } from './Solver';` (beside the `GameLab` import).
 2. `type StudioCategory`: add `| 'solver'`.
 3. `type ViewerKind`: add `| 'solver'`.
@@ -685,7 +702,8 @@ Modified — the single Studio registration point **`ui/TilePreview.tsx`** (mirr
 6. URL serialize: catalog param `if (route.category === 'solver' && route.selectedSolverLevelId) catalogParams.set('solvlvl', …)`; viewer param `else if (route.viewerKind === 'solver' && route.selectedSolverLevelId) params.set('solvlvl', …)`.
 7. State: `const [solverSearch, setSolverSearch] = useState('');` and `const [selectedSolverLevelId, setSelectedSolverLevelId] = useState<string|undefined>(initialRoute.selectedSolverLevelId);`; include both in the route-memo deps and `applyRoute` setters.
 8. `catalogCategories` array: add one entry after `gym`, copied from the `gamelab` block:
-   ```
+
+   ```js
    { id: 'solver', label: 'Board Solver',
      hint: 'Solve a board exactly by retrograde analysis — watch the value spread from terminals, phase by phase; feasibility read + honest piece values.',
      main: <SolverCatalog search={solverSearch} selected={selectedSolverLevelId} onSelect={setSelectedSolverLevelId} />,
@@ -695,12 +713,13 @@ Modified — the single Studio registration point **`ui/TilePreview.tsx`** (mirr
        <button type="button" className="tileset-view-action" onClick={()=>openViewer('solver')} disabled={!selectedSolverLevelId}>Open Solver</button>
      </>) }
    ```
+
 9. `viewerKindSelect` dropdown: add `<option value="solver">Board Solver</option>`.
 10. Viewer render ternary: add `: viewerKind === 'solver' ? <SolverViewer levelId={selectedSolverLevelId} header={studioViewerHeader} />`.
 
 These ten edits are the entire click-reachability wiring: catalog card → "Open Solver" → `openViewer('solver')`.
 
-### Ordered tasks
+### Ordered tasks (Phase 2)
 
 1. **Confirm the consumed contract** with Phase-1: `SolverStepConfig`/`SolveBounds`, the engine stepping entrypoint (`solveStepWithPhases` — a real named export per F7, else a coroutine over `runSolve`), `FeasibilityReport`, the `SolveStep`/`PositionKey` encoding.
 2. **`lab/solver/animationClock.ts`** — copy bender's clock verbatim; boundary-ordering unit test. Zero engine dependency, lands first.
@@ -714,21 +733,22 @@ These ten edits are the entire click-reachability wiring: catalog card → "Open
 10. **Register in `ui/TilePreview.tsx`** — the ten symbol-anchored edits. Part of the build (ADR-0058), not after.
 11. **Manual verification** on a tiny board (K+P vs K) and `off-l-break-line`: step all five phases, confirm frontier animation, Back/redo, deterministic replay, and the Open-Solver click path. Screenshot via `npm run shot` on `http://127.0.0.1:5199/studio?mode=viewer&vk=solver&solvlvl=off-l-break-line`.
 
-### Tests
+### Tests (Phase 2)
 
 Node-run `*.test.ts` beside source (per `lab/gymStep.test.ts`).
+
 - **`solverRunner.test.ts`**: driving `runStepWithPhases()` to `null` on K+P vs K yields phases in order `Enumerate, SeedTerminals, Propagate×N, Converge, ReadValue`, and final `ReadValuePhaseData.rootResult`/`rootDistancePlies` equals known ground truth. **Determinism**, **snapshot round-trip**, **frontier monotonicity** (each `Propagate` sweep `flippedThisSweep ≥ 0`, solved counts non-decreasing, `Converge.reachedFixpoint` ⇒ next step enters `ReadValue`).
 - **`solverBuffer.test.ts`**: `computeImmediate(n)` vs `computeOne()`×n same sequence; `captureSteps` true/false; `prefill`/`consume`/`trimConsumedTo`/`clearBuffer` bookkeeping.
 - **`animationClock.test.ts`**: `onBoundary` once per integer crossing ascending; `stopAtNextBoundary`; `startSweep`+`finishSweepImmediate` lands on target.
 - **Reducer determinism**: extract any pure step-fold and test directly.
 - No backend/DB needed.
 
-### Integration (produced / consumed)
+### Integration (produced / consumed) (Phase 2)
 
 - **Consumed**: Phase-1 engine (`estimateFeasibility`, `solveStepWithPhases`); the contract `SolveStep`/`RetrogradeStep`/`FeasibilityReport`/`SolveBounds`; render primitives (`Level`, `LevelUnit`; `levelToEditorBoard`, `unitsForGamePieces`; `StudioReadOnlyBoard`; `LevelThumbnail`; `ViewPane`; `MODE_NAME`; `useCampaigns`/`ensureCampaignsHydrated`); bender's `animation-clock.ts` (copied in).
 - **Produced**: the stepper viewer surface + `SolverPhaseData`/`SolverViewState` view-models — **Phase 3 replays the recorded phase trace into this same viewer** (ADR §7); `useSolverStepper` is shaped so the `SolverBuffer` is swappable for a `prefill`-able replay source (the Phase-3 seam). **Phase 4** adds Search-mode phase enums/panels behind the same PhaseBar/Controls/HelpBar shell. **Studio registration** (`solver` category + `ViewerKind` + `solvlvl` URL param + `openViewer('solver')`) is the "navigate to the solver" contract. The **Run/Results tabs are mount points** for Phase 3's `SolveRuns` + the persisted `body` readout.
 
-### Risks / de-risking
+### Risks / de-risking (Phase 2)
 
 - **Phase-1 stepping API may drift.** Task 1 pins it; `SolverRunner` is the single adapter. Build `animationClock.ts` + `phaseData.ts` first (zero engine dependency).
 - **Heterogeneous retrograde phases** (not bender's uniform five-per-step): `SolverPhaseData` is a partial record keyed by phase; buffer/clock unit is a phase-step; `Converge` loops the bar back to `Propagate` until fixpoint. Documented divergence.
@@ -746,9 +766,10 @@ Stand up the async, cluster-backed face: a `solve-runs` REST surface, DB table, 
 
 In scope: run-lifecycle plumbing (API/DB/Job/worker/bundle/client/Run-tab). Out of scope: the pure engine (Phase 1), the stepper (Phase 2), search mode (Phase 4). This phase **consumes** the contract types opaquely — it passes `spec` through and patches `body` without decoding shapes beyond what it must plumb.
 
-### Files
+### Files (Phase 3)
 
 Backend — new:
+
 - **`backend/solve/k8s.mjs`** — near-verbatim clone of `backend/train/k8s.mjs`.
   - `export function inCluster(): boolean` — identical to trainer's; reuses the **same** `TRAINER_IMAGE`/`TRAINER_SA` env (`k8s/templates/deployment.yaml`) and the **same** batch/v1 RBAC — no new infra.
   - `export async function createSolverJob(runId: string): Promise<string>` — clone of `createTrainerJob`. Differences: Job name prefix `solve-`; labels `app:'chess-solver'`, `solve-run:<id>`; container `command:['node','backend/solve-worker.mjs']`; env `SOLVE_RUN_ID` (+ the same `POSTGRES_HOST/DATABASE/USER` trio); **memory-forward resources** `requests:{cpu:'6',memory:'6Gi'}, limits:{cpu:'8',memory:'12Gi'}` (retrograde is memory-bound; the container memory limit is the number feasibility compares the tablebase estimate against). Keeps `backoffLimit:0`, `ttlSecondsAfterFinished:3600`, `activeDeadlineSeconds:10800`, `nodeSelector:{workload:'trainer'}`, matching toleration, `azure.workload.identity/use:'true'`.
@@ -765,8 +786,10 @@ Backend — new:
   - Import: `import { estimateFeasibility, runSolve } from '../frontend/trainer-bundle/engine.mjs'` — the **verified** relative path (F3/ruling 7; exactly what `train-worker.mjs:17` uses).
 
 Backend — edits to `backend/server.js`:
+
 - **Migration (version 12)** — append to the `MIGRATIONS` array (currently ends at version 11). A new numbered migration so `REQUIRED_SCHEMA_MIGRATION_VERSIONS` (`.map(m=>m.version)`) picks it up and `checkMigrations` enforces it in prod while dev applies it via `runMigrations`. Mirror the `train_runs` DDL:
-  ```
+
+  ```js
   { version: 12, name: 'solve runs',
     sql: `CREATE TABLE IF NOT EXISTS solve_runs (
             id text PRIMARY KEY, owner_email text NOT NULL, spec jsonb NOT NULL,
@@ -775,6 +798,7 @@ Backend — edits to `backend/server.js`:
             updated_at timestamptz NOT NULL DEFAULT now());
           CREATE INDEX IF NOT EXISTS solve_runs_owner_idx ON solve_runs (owner_email, created_at DESC);` }
   ```
+
 - **DB helpers** — clone the `train_runs` helpers as `dbListSolveRuns`, `dbGetSolveRun`, `dbInsertSolveRun`, `dbSetSolveRunJob`, `dbDeleteSolveRun` (F4 — **preserve the two DISTINCT projections**): `dbListSolveRuns` selects `id, spec, status, created_at, updated_at` (NO `body`, NO `job_name`), `ORDER BY created_at DESC LIMIT 100`; `dbGetSolveRun` selects `id, spec, body, status, job_name, created_at, updated_at`. Same `ensureDbReady()` gate, owner-scoped queries. **Note: `dbDeleteSolveRun` is NOT a row delete — see the DELETE route (cancel-not-purge).** Instead of a delete helper, add `dbCancelSolveRun(ownerEmail, id)` → `UPDATE solve_runs SET status='cancelled', updated_at=now() WHERE owner_email=$1 AND id=$2` (keeps `body`).
 - **Routes** — clone the four `/api/train-runs` handlers as `/api/solve-runs`:
   - `POST /api/solve-runs` — `requireUser` → validate `spec.level` is an object (400 `invalid_solve_spec`) → `dbInsertSolveRun` → `import('./solve/k8s.mjs')`; if `inCluster()` → `createSolverJob(id)` + `dbSetSolveRunJob(id, jobName, 'running')` → `{ok,id,status:'running',job}`; else `{ok,id,status:'pending',note}`. Error → status `'error'`, 502 `solve_launch_failed`.
@@ -785,11 +809,14 @@ Backend — edits to `backend/server.js`:
   > **Cancel-semantics reconciliation (ruling 8):** the trainer's `DELETE` deletes the Job **and the row** (losing the body). ADR §5 literally says cancel = "delete Job + keep the partial body." So the solver's `DELETE` is cancel-not-purge — this is an ADR requirement, not a discretionary divergence. A separate hard-purge can be added later if needed.
 
 Frontend — new/edit:
+
 - **`frontend/src/trainer/engine.ts`** (edit) — the **same** file the contracts section appends its `export type` block to. Phase 3 additionally appends the value/function re-export so the worker bundle carries the runtime engine:
+
   ```ts
   export { estimateFeasibility, runSolve } from '../core/solver';
   export type { SolveSpec, SolveBounds, FeasibilityReport, SolveProgress, SolveResult } from '../core/solver';
   ```
+
   `vite.trainer.config.js` needs **no change** — its `noExternal:true` SSR build inlines the whole reachable TS graph from `src/trainer/engine.ts`, and `core/solver` builds on `core/rules.ts`/`core/objectives.ts` (already DOM-free, in-graph). **Verification task:** confirm `core/solver` pulls in nothing browser-only; a DOM import is a Phase-1 purity bug to flag, not a bundle-config change.
 - **`frontend/src/net/solveRuns.ts`** (new) — cloned from `net/trainRuns.ts`. Imports contract types (`import type { SolveSpec, FeasibilityReport, SolveProgress, SolveResult, RootBounds, ProvenCounts } from '../core/solver'`) rather than redefining them.
   - `interface SolveRunBody { phase?: string; feasibility?: FeasibilityReport; statesEnumerated?: number; statesSolved?: number; proven?: ProvenCounts; rootBounds?: RootBounds; coveragePct?: number; secs?: number; rootValue?: SolveResult['rootValue']; pieceValues?: SolveResult['pieceValues']; tablebase?: unknown; tablebaseUrl?: string; tablebaseTruncated?: boolean; startedAt?: string; finishedAt?: string }` — permissive/optional. **`rootBounds` is `RootBounds` (the contract object), NOT a `[number, number]` tuple** (ruling 1).
@@ -806,7 +833,7 @@ Frontend — new/edit:
   - Reuse the existing `.cluster-runs*` CSS classes (no new stylesheet).
 - **Solver route host** — the Run tab mounts inside the solver's Studio tab shell Phase 2 builds (ADR §7 tabs). Phase 3 **provides `<SolveRuns level={level} />`**; the tab-container wiring is Phase 2's. If Phase 2's shell isn't landed, mount `SolveRuns` behind a temporary branch mirroring `Gym.tsx`'s tab mount, to be relocated. (State the dependency; don't block on it.)
 
-### Ordered tasks
+### Ordered tasks (Phase 3)
 
 1. **DB migration.** Add `version:12` (`solve_runs` + owner index) after the `version:11` entry. Confirm `REQUIRED_SCHEMA_MIGRATION_VERSIONS` picks up 12.
 2. **DB helpers.** Clone the `train_runs` helpers next to them — **two distinct projections (F4)** + `dbCancelSolveRun` (not a delete).
@@ -820,7 +847,7 @@ Frontend — new/edit:
 10. **Mount.** Wire `<SolveRuns level={level} />` into the solver route's Run tab (Phase-2 shell) or the temporary branch.
 11. **Env/Helm sanity.** Confirm no new Helm change for the base path: solver Job reuses `TRAINER_IMAGE`/`TRAINER_SA` + existing batch/v1 RBAC. **New optional env (only if blob sink enabled):** `SOLVE_ARTIFACTS_URL` (+ Storage Blob **Data Contributor** role for the app SA on that container). Confirm the solver Job's env carries the Postgres trio (cloned from trainer).
 
-### Tests
+### Tests (Phase 3)
 
 - **`backend/solve-worker.mjs` smoke (no cluster, no Postgres)** — per the `netplay-smoke-test.js` "runs anywhere in seconds" convention: set `SOLVE_SPEC` to a tiny hand-checkable level (K+P vs K), no `SOLVE_RUN_ID` ⇒ `persist` no-ops, run `main()` against the **stub** engine, assert exit 0 + a `done` log with a `rootValue`. Once Phase 1 lands, swap the stub for real `core/solver` and assert the known K+P-vs-K value. **This is the go-to test for this phase — it runs on this Windows box.**
 - **DB helper + route test (Postgres-gated — CI-only on this host, NOT a local task).** This Windows box has no Postgres binaries (CLAUDE.md), and `netplay-smoke-test.js` covers only the in-memory lobby, NOT DB persistence — so a `solve_runs` CRUD assertion cannot run locally. Treat it as a **known can't-verify-locally (CI-only)** item, exactly as the repo treats the full `smoke-test.js`. When it does run (CI / a Postgres host): POST creates a `pending` row, GET lists (no `body`) / reads (with `body`), DELETE sets `cancelled`/keeps body.
@@ -829,12 +856,12 @@ Frontend — new/edit:
 - **Client contract test (vitest)** — mock `fetch`; assert `launchSolveRun`/`getSolveRun`/`cancelSolveRun` hit the right method+path, `listSolveRuns` returns the no-`body` summary shape, and a non-ok response throws `HttpError`.
 - **UI render test (optional, if RTL exists for `ClusterRuns`)** — render `SolveRuns` with a fake `detail` body in each state (`running` with `rootBounds`, `done` with `tablebaseUrl`, `done` with `tablebaseTruncated`).
 
-### Integration (produced / consumed)
+### Integration (produced / consumed) (Phase 3)
 
 - **Consumed**: the `core/solver` engine contract (`estimateFeasibility`, `runSolve`, and the `SolveSpec`/`SolveBounds`/`FeasibilityReport`/`SolveProgress`/`SolveResult`/`RootBounds`/`ProvenCounts` types) — imported from `../core/solver` in `trainer/engine.ts` + `net/solveRuns.ts`, and via `../frontend/trainer-bundle/engine.mjs` in `solve-worker.mjs` (F3); `spec`/`body` treated as opaque pass-through/patch. `Level` (already exported through `trainer/engine.ts`). `getTrainerPool()` (`backend/train/db.mjs`, reused verbatim). `inCluster()` env + RBAC (`TRAINER_IMAGE`/`TRAINER_SA`, batch/v1). `HttpError` (`net/http`). Trainer bundle build (`vite.trainer.config.js`, `npm run build:trainer`, copied at `Dockerfile:22`).
 - **Produced**: the REST surface `POST/GET/GET:id/DELETE:id /api/solve-runs`; the `solve_runs` table (migration 12); the body-patch progress protocol — the **Results tab (Phase 2)** and the **stepper's cluster-replay mode** read this same `body`, so the body shape stays a superset Phase 2 can read; the `net/solveRuns.ts` client; the blob artifact convention `solve/<runId>/tablebase.json.gz` under `SOLVE_ARTIFACTS_URL` (Phase-3.5 when the sink is enabled — see DoD).
 
-### Risks / de-risking
+### Risks / de-risking (Phase 3)
 
 - **Phase-1 engine not landed (hard dependency).** Ship a stub `core/solver/index.ts` so the entire Phase-3 pipeline is wired and testable now; swap in the real engine when Phase 1 merges.
 - **`body` JSONB growth from streaming + large tablebases.** Two-pronged: (1) the worker **replaces** the progress sub-object each patch (patch top-level keys, no accumulating arrays); (2) the tablebase never goes in the row above `SOLVE_TB_INLINE_MAX_BYTES` — blob (`tablebaseUrl`) or truncated. The feasibility gate caps the tablebase to the Job memory limit before the run starts (the `12Gi` container limit is that number).
@@ -853,7 +880,7 @@ The solver's **fallback path for boards the retrograde strong-solver cannot enum
 
 Grounding: turn model = one ply per move (`applyMove` swaps `turn` per move); **no repetition / 50-move rule exists** (F8 — a "draw" = neither side can force a king-capture in finite moves, proved by cycle detection, NOT a ply cap); terminality is objective-dependent and **must use the same victory oracle Phase 1 uses (F1)** — `resolveVictory(state, level.victory ?? victoryRulesForObjective(...), {...ctx, turnsElapsed})`, not `evaluateObjective`. (The existing `negamax`/`quiesce` call `evaluateObjective` internally; the proof-tracking fork MUST route terminality through the victory-rule oracle to honor authored `level.victory`. Flag this to the reuse-surface: either the fork passes the resolved rules down, or `ai.ts`'s terminal check is confirmed to already handle `level.victory` for the solver's inputs.)
 
-### Files
+### Files (Phase 4)
 
 New under `frontend/src/core/solver/search/` (pure, no DOM/React; consumed by the Phase 2 stepper and, via the engine bundle, `solve-worker.mjs`). This part owns these files and **consumes** two shared contracts: the Phase-1 position-encoding module and the `core/solver/types.ts` value/result types.
 
@@ -879,7 +906,7 @@ New under `frontend/src/core/solver/search/` (pure, no DOM/React; consumed by th
 
 Reuse points in `ai.ts` (existing file — minimal, additive `export`s only, zero behavior change): export `quiesce`, a `makeSearchState(...)` factory + `export type` read-only `SearchState` view, `captureValue`, `terminalScore`, `outOfBudget`; reuse `evaluateGameState` (already exported). Keep exports in one commented "solver reuse surface" block.
 
-### Ordered tasks
+### Ordered tasks (Phase 4)
 
 1. **Widen `ai.ts` exports (enabling reuse, zero behavior change).** Add `export` to `quiesce`/`captureValue`/`terminalScore`/`outOfBudget`; add a `makeSearchState(...)` factory + `export type` read-only `SearchState` view (prefer the factory over exporting the mutable interface). Grep every `SearchState` construction so the factory is adopted, not bypassed. Add an `ai.test.ts` assertion that the exports exist and `quiesce`'s signature is stable. Verify `ai.ts` still typechecks and all existing `ai.test.ts` pass unchanged.
 2. **Consume the Phase-1 encoding + contract types + victory oracle.** Import `canonicalKey`/`encodePosition` → stringified `PositionKey` and `Value`/`RootBounds`/`SolveResult`/`SolveProgress`/`ProvenCounts` from `core/solver`. Route terminality through `resolveVictory(state, resolvedRules, {...ctx, turnsElapsed})` (F1), NOT `evaluateObjective`. If Phase 1 lands after, develop against a local `contracts.ts` shim re-exporting the exact target signatures and swap the import at integration. **Do not invent a second encoding or a second terminal oracle.**
@@ -892,9 +919,10 @@ Reuse points in `ai.ts` (existing file — minimal, additive `export`s only, zer
 9. **Phase-event stepper glue (`phaseEvents.ts:stepSearchWithPhases`).** Emit the five-phase trace (→ contract `SearchStep`); provide the coarse+micro-step split so Phase 2's viewer and the worker's recorded-trace replay consume one source.
 10. **Determinism + budget audit.** No `Date.now()`/RNG leaks into the proof result (a *solve* uses strict argmax → `rng: null`); budgets checked on the `nodes & 1023` cadence.
 
-### Tests
+### Tests (Phase 4)
 
 New Vitest under `frontend/src/core/solver/search/`, following `ai.test.ts` fixture idioms (node-bounded no-wall-clock determinism).
+
 - **`cycleDetection.test.ts`**: a hand-built K-shuffle — `PathHistory` flags the repeat and `proofNegamax` returns `{ proof: 'draw' }`; push/pop symmetry.
 - **`transpositionTable.test.ts`**: a `bound` at depth 2 then a `proven-win` — the proven entry survives a later shallower `bound` put (proven-sticky); eviction at `ttEntryLimit` keeps deepest/proven; `provenCounts()` matches.
 - **`proofNegamax.test.ts`**: **forced mate-in-1 is proven** (`distancePlies===1`, root TT holds `proven-win`); **a drawn micro-board proves draw** (K-vs-K → `outcome==='draw'`, proven by cycle detection within a small node budget); **proof agrees with retrograde** on a shared tiny board (cross-check against Phase 1's retrograde on K+P vs K — same `Value` + win-distance — the strongest correctness guard); **reuse fidelity** (the poisoned-capture position — the weak-solver's leaf via exported `quiesce` declines identically); **victory-override terminality (F1)** — a `level.victory` board where the fork's terminal decision matches `resolveVictory`, not `evaluateObjective`; **GHI guard** — a position won on one line but reachable via a repetition on another must NOT be globally cached as drawn.
@@ -902,12 +930,12 @@ New Vitest under `frontend/src/core/solver/search/`, following `ai.test.ts` fixt
 - **`pnSearch.test.ts`** *(if implemented)*: PN proves the same forced win as αβ; `minDisproof` reaches `∞` on the disproven branch.
 - Wire into the frontend Vitest suite; no backend/Postgres.
 
-### Integration (produced / consumed)
+### Integration (produced / consumed) (Phase 4)
 
 - **Consumed**: the **Phase-1 position-encoding contract** (`encodePosition`/`canonicalKey` → stringified `PositionKey`, WITH `turnsElapsed` folded in where terminality is clock-dependent — F2/§position key contract clause 3, a hard requirement flagged to Phase 1) — both the TT and cycle detection key on it; the **victory-rule terminal oracle** (`resolveVictory` + `level.victory` — F1), NOT `evaluateObjective`; the **contract value/result types** (`Value`, `RootBounds`, `SolveResult`, `SolveProgress`, `ProvenCounts`, `SearchStep`) — `WeakSolveResult`/search progress assignable into the shared shapes; **Phase-1 `runSolve` dispatcher + `estimateFeasibility`**; existing engine (`ai.ts`, `rules.ts`, `objectives.ts`) reuse points.
 - **Produced**: `runWeakSolve(...) → WeakSolveResult` — Phase 3's `solve-worker.mjs` calls this for `hard`/`infeasible` boards; `PhaseEvent` trace + `stepSearchWithPhases` — Phase 2's stepper renders `Generate→Order→Descend→Quiesce→BackUp`, the worker records for clustered replay; the **partial TT / proven-position store** — the anytime "partial tablebase" + tightening bounds, key-compatible with retrograde entries via the shared encoding **for path-independent values only** (see GHI risk).
 
-### Risks / de-risking
+### Risks / de-risking (Phase 4)
 
 - **Terminality must use `level.victory` (F1).** The existing `negamax`/`quiesce` call `evaluateObjective`, which ignores `level.victory`. The proof-tracking fork MUST route terminality through `resolveVictory(state, resolvedRules, ctx)`. The victory-override terminality test guards it. (This is the same F1 hazard as Phase 1, in the search path.)
 - **Objective clock in the position key (correctness-critical, F2).** `survive`/`reach`-with-`turnLimit` make terminality depend on `turnsElapsed`. If the Phase-1 encoding omits it the TT conflates positions with different true values → wrong proofs. "Encoding folds in every terminality-affecting field" is an explicit Phase-1 contract requirement (§position key contract clause 3); a `proofNegamax.test.ts` case on a `survive` board where two identical boards at different `turnsElapsed` get different values guards it. For clock-inert objectives the key is pure `(pieces, side)`.
@@ -936,11 +964,13 @@ The verified answer is **`frontend/trainer-bundle/engine.mjs`** (`vite.trainer.c
 `core/solver/{input,encode,feasibility,retrograde,ablation,index}.ts` implementing `estimateFeasibility`, `enumerateReachable`, `retrogradeSolve`, `runSolve`, `solveStepWithPhases` (all three ADR §6 entrypoints — F7), `pieceValuesByAblation`. **Parallelization unblock:** ship a stub `core/solver/index.ts` (throws `not-implemented`, but exports the real symbol names including `solveStepWithPhases`) at the *start* of Stage 1 so Phases 2 and 3 wire against the real import surface immediately.
 
 **Stage 2 — Phases 2, 3, 4 in parallel (all depend on Stage 0 + the Stage-1 surface/stub).**
+
 - **Phase 2 (stepper)** consumes `estimateFeasibility` + `solveStepWithPhases` + the `RetrogradeStep` trace; produces the Studio viewer (+ Run/Results mount points) + the `prefill`-able replay seam.
 - **Phase 3 (cluster)** consumes `estimateFeasibility` + `runSolve` (via the bundle) + `spec`/`body` opaquely; produces `/api/solve-runs`, `solve_runs` (migration 12), `net/solveRuns.ts`, `SolveRuns.tsx`. Its Run-tab **mounts into Phase 2's tab shell** — a soft dependency (temporary branch if Phase 2's shell isn't landed).
 - **Phase 4 (search)** consumes the Phase-1 encoding + the contract types + the victory oracle + `ai.ts` exports; registers `runSolve`'s `mode:'search'` branch; produces `runWeakSolve` + the `SearchStep` trace.
 
 **Cross-phase edit-collision points (coordinate, don't clobber):**
+
 - `frontend/src/trainer/engine.ts` — the contracts section (type re-exports) and Phase 3 (value re-exports of `estimateFeasibility`/`runSolve`) both append here. One combined block.
 - `frontend/src/core/solver/index.ts` — Phase 1 owns it; Phase 4 adds `export * from './search/...'`. One barrel.
 - `core/solver/retrograde.ts:runSolve` — Phase 1 owns the dispatcher; Phase 4 supplies the `mode:'search'` delegate. One function, two contributors.
@@ -956,13 +986,15 @@ The verified answer is **`frontend/trainer-bundle/engine.mjs`** (`vite.trainer.c
 
 ## Definition of done per phase
 
-### Shared contracts — done when:
+### Shared contracts — done when
+
 - [ ] `frontend/src/core/solver/types.ts` exports `Value`, `Outcome`, `flipOutcome`, `FeasibilityReport` (incl. `enPassantUnsound`), `SolveVerdict`+`SOLVE_VERDICTS`, `SolveMode`+`SOLVE_MODES`, `SolveBounds`, `SolveSpec`, `ProvenCounts`, `RootBounds`, `SolveProgress`, `TablebaseRef`, `PieceValueEntry`, `PieceValueReport`, `SolveResult`, phase-name unions + `RETROGRADE_PHASES`/`SEARCH_PHASES`, `PositionKey`, `DecidedPosition`, `SolveStep`/`RetrogradeStep`/`SearchStep` + `isRetrogradeStep`/`isSearchStep`.
 - [ ] The module imports only `import type` from `core/*`; runtime exports are `const` literal arrays + pure guards (no DOM, no engine logic).
 - [ ] `types.test.ts` passes: JSON round-trip; `assertNever` exhaustiveness; guard partition + disjointness; `flipOutcome` involution; `draw`/`unknown` carry no `distancePlies`.
 - [ ] `frontend/src/trainer/engine.ts` re-exports the solver types/const-arrays; the trainer bundle still builds DOM-free.
 
-### Phase 1 (pure engine) — done when:
+### Phase 1 (pure engine) — done when
+
 - [ ] `core/solver/{input,encode,feasibility,retrograde,ablation,index}.ts` implement `toSolverInput`, `encodePosition`/`decodePosition`/`canonicalKey`/`enumerateReachable`, `estimateFeasibility`, `retrogradeSolve` (+ `onSweep`), `runSolve` **and** `solveStepWithPhases` (all three §6 entrypoints exported from `index.ts`), `pieceValuesByAblation`.
 - [ ] **Terminal detection uses `resolveVictory(state, level.victory ?? victoryRulesForObjective(...), ctx)` (F1)** + `applyMove`'s `winner` + the stuck-side `sideInCheck` rule — NOT `evaluateObjective`. `ctx` carries `kingSide` via the selfplay.ts:80 spread (F2) and per-position `turnsElapsed` where the objective needs it.
 - [ ] The position key canonicalizes same-type/same-side pieces (§position key contract) and folds in `turnsElapsed` iff `clockMatters`; the backward pass iterates to a fixpoint with the no-premature-draw invariant, then runs undecided→draw.
@@ -970,7 +1002,8 @@ The verified answer is **`frontend/trainer-bundle/engine.mjs`** (`vite.trainer.c
 - [ ] `estimateFeasibility(breakLineLevel)` produces a finite `FeasibilityReport` (the ADR §2 Break-the-Line number); whether BtL strong-solves end-to-end is reported from a real run, not pre-asserted.
 - [ ] En-passant-capable boards are REFUSED (`enPassantUnsound`, verdict ≠ `solvable`); `core/solver/*` imports nothing browser-only.
 
-### Phase 2 (stepper) — done when:
+### Phase 2 (stepper) — done when
+
 - [ ] `lab/solver/{animationClock,phaseData,solverRunner,solverBuffer,useSolverStepper}.ts` implement the buffer/clock/hook idiom; `SolverRunner.runStepWithPhases()` (driving the engine's `solveStepWithPhases`) returns the five retrograde phases in order and `null` at convergence.
 - [ ] `ui/Solver.tsx` (`SolverCatalog` + `SolverViewer` with Feasibility/Step/Run/Results/Glossary tabs), `ui/solver/{PhaseBar,SolverControls,HelpBar,phasePanels,FrontierBoard}.tsx` render with scoped `SOLVER_CSS` (no `colors.ts`); the board renders through `ViewPane` + `StudioReadOnlyBoard` with the `Propagate` frontier highlighted.
 - [ ] The ten **symbol-anchored** `ui/TilePreview.tsx` edits are in: **clicking Catalog → Board Solver → "Open Solver" reaches the viewer** (ADR-0058), and `?mode=viewer&vk=solver&solvlvl=<id>` deep-links.
@@ -978,7 +1011,8 @@ The verified answer is **`frontend/trainer-bundle/engine.mjs`** (`vite.trainer.c
 - [ ] Manual pass on K+P vs K and `off-l-break-line`: step all five phases, frontier animation, Back/redo, deterministic replay; screenshot via `npm run shot`.
 - [ ] `useSolverStepper`'s buffer is `prefill`-swappable for a persisted-trace replay source; the Run/Results tabs are wired mount points for Phase 3.
 
-### Phase 3 (cluster) — done when:
+### Phase 3 (cluster) — done when
+
 - [ ] Migration `version:12` (`solve_runs` + owner index) is in `MIGRATIONS` and `REQUIRED_SCHEMA_MIGRATION_VERSIONS` picks it up; the number is reconciled against latest `origin/main` before merge.
 - [ ] `backend/solve/k8s.mjs` (`inCluster`/`createSolverJob`/`deleteSolverJob`) reuses `TRAINER_IMAGE`/`TRAINER_SA` + batch/v1 RBAC; the Job runs `node backend/solve-worker.mjs` on `workload=trainer` with memory-forward resources + `activeDeadlineSeconds:10800`/`backoffLimit:0`.
 - [ ] `backend/solve-worker.mjs` imports from `../frontend/trainer-bundle/engine.mjs` (F3), patches feasibility first, runs `runSolve` with throttled `persist` (top-level key replacement), decides the tablebase sink (inline/blob/truncate via `serializeTablebase`), and finalizes `done`.
@@ -988,7 +1022,8 @@ The verified answer is **`frontend/trainer-bundle/engine.mjs`** (`vite.trainer.c
 - [ ] Tests pass: worker smoke on K+P vs K (stub then real — the local-runnable test); `createSolverJob` payload-shape; bundle-export function-presence + DOM-free; client method/path + summary-shape + `HttpError`. The Postgres-gated `solve_runs` CRUD is a **known CI-only** check (no Postgres on this Windows box).
 - [ ] The tablebase blob sink is **optional in v1** (inline-or-truncate when `SOLVE_ARTIFACTS_URL` unset); the blob-write path + `SOLVE_ARTIFACTS_URL` + Data-Contributor role are Phase-3.5, not a v1 blocker.
 
-### Phase 4 (search) — done when:
+### Phase 4 (search) — done when
+
 - [ ] `core/solver/search/{idSearch,proofNegamax,transpositionTable,cycleDetection,phaseEvents}.ts` implement `runWeakSolve` (anytime, iterative-deepening, TT carried across depths, contract `RootBounds`/`Value`/`ProvenCounts` in its result), `proofNegamax` (TT probe/store, cycle→draw, proof-vs-bound return, five phase events, victory-rule terminality per F1), the six-flag proven-sticky TT, `PathHistory`, and `stepSearchWithPhases`.
 - [ ] `ai.ts` exports `quiesce`/`makeSearchState`(+`export type SearchState`)/`captureValue`/`terminalScore`/`outOfBudget` with **zero behavior change**; all existing `ai.test.ts` pass; an export-stability assertion is added.
 - [ ] `runSolve`'s `mode:'search'` branch delegates to `runWeakSolve`; the feasibility gate routes `'hard'|'infeasible'` here.

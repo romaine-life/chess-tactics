@@ -42,7 +42,7 @@ One structural choice produced a family of defects, recorded in full as F1–F11
 
 **The session is a row in Postgres. The browser gets one cookie, and it carries an identifier.**
 
-```
+```text
 browser ── __Host-chess-tactics-session (opaque, HttpOnly/Secure/Strict) ──▶ backend
                                                               │
                                               auth_sessions row (migration 77)

@@ -5,6 +5,7 @@
 The six production identities are pawn, rook, knight, bishop, queen, and king.
 
 Direction:
+
 - Normal chess piece first, squad unit second.
 - Each unit keeps the classic chess silhouette readable before tactical ornament.
 - Pawn uses a restrained helm shell and collar relationship, but should still read
@@ -20,6 +21,7 @@ Direction:
 - Style target is pixel-tactics: Into the Breach / Advance Wars clarity with Chessmaster identity.
 
 Open polish pass:
+
 - Make the sprite more pixel-native and less glossy.
 - Reduce ornament if it starts reading too royal, ceremonial, or character-like.
 - Keep the facing mark readable without turning pieces into full character poses.

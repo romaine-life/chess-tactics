@@ -18,7 +18,7 @@ still-live battlefield — "Victory", the level name, one Continue button — an
 went straight to the Shop. What the Battle actually paid was then announced by a line at the
 top of the Shop:
 
-```
+```text
 Victory  +  ⬤ 4.5
 ```
 

@@ -287,7 +287,7 @@ route lifecycle during the same React commit.
   terminal landing is prepared the same way: its board, seated units, Victory acknowledgement,
   and Rewards action are present inside the director's one reveal, with no child opacity fade
   beginning after the scene becomes current (ADR-0459, ADR-0460).
- - A playable board includes its first-frame HUD and title controls. Both the authored countdown
+- A playable board includes its first-frame HUD and title controls. Both the authored countdown
   and an untimed Level's elapsed Battle clock remain paused until board compositors and HUD
   resources have painted and the complete surface is revealed; network, asset, and reload latency
   is never charged. The untimed readout then counts all live Battle wall-clock time upward without

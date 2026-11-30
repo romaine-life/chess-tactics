@@ -34,7 +34,7 @@ Three PNGs — the **same button frame, recolored** (identical geometry, only hu
 differs):
 
 | File | Intent | Color |
-|---|---|---|
+| --- | --- | --- |
 | `button-neutral.png` | secondary / neutral | dark slate (as "View Tracks") |
 | `button-primary.png` | primary | blue (as "Sign In") |
 | `button-danger.png` | destructive | red (as "Reset to Defaults") |

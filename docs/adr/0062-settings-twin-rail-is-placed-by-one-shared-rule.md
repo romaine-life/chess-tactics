@@ -102,14 +102,17 @@ sets `margin-inline-start` — so the #339 class of per-surface rail fork cannot
 ## Pros and Cons of the Options
 
 ### Revert #339
+
 - Good: restores rail identity with zero new mechanism.
 - Bad: reintroduces the production label-shearing clip on narrow viewports.
 
 ### Keep the home-only fork
+
 - Good: no work.
 - Bad: the home rail stays 10–190px off the Settings rail below ~1780px vw — the reported bug.
 
 ### Shared floor (chosen)
+
 - Good: identity + anti-clip together, one knob, tuner-clean (the margin line is not a
   tuner-baked value, so `MM_LIVE` and its rot-guard are untouched).
 - Bad: the narrow-desktop rows-panel edge above (documented, pre-existing, deferred).

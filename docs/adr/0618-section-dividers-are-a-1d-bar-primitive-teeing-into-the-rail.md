@@ -136,8 +136,8 @@ N elements; DOM flow gives arbitrary count and vertical position for free.
 ### Consequences
 
 - **Good:** any kit-framed panel gains N separators with one child element each and one
-  `--kit-divider-reach` declaration; the junction can't drift (one authored `corner-t` atom, mirrored, parity
-  + geometry tests) and the authored atom coordinate frame is preserved from Studio to production.
+  `--kit-divider-reach` declaration; the junction can't drift (one authored `corner-t` atom, mirrored, parity +
+  geometry tests) and the authored atom coordinate frame is preserved from Studio to production.
 - **Good:** the payoff is a reusable rail-junction vocabulary (`corner`, the authored `corner-t`
   tee, the derived `tee`/`cross`) plus a general 1-D `bar` primitive; `cross` is banked for the
   first grid/table.

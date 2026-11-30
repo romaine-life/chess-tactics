@@ -60,7 +60,7 @@ decided and recorded, not inferred from "latest main uses the prod DB."
 ## Decision Outcome
 
 Chosen: **A — playing never requires sign-in.** The governing principle is
-**login gates _writes_, not _reads_**: reads stay public so anonymous play,
+**login gates *writes*, not *reads***: reads stay public so anonymous play,
 publicly linked maps, and crawler unfurls keep working; authoring/persistence
 require a session, and publishing global content requires admin
 (`requireAdmin` / `ADMIN_EMAILS`, unchanged from ADR-0038). B was rejected — the

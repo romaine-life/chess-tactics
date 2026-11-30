@@ -4,13 +4,13 @@ date: 2026-07-03
 deciders: Nelson, Claude
 ---
 
+# ADR-0061: Prop seats are DB-tuned live content — committed baseline + live DB overrides + bake-back
+
 > **Production render-scale publication superseded by
 > [ADR-0076](0076-scaling-is-calibration-production-art-is-native-1x.md) (2026-07-10).**
 > DB-backed seat/anchor/footprint tuning, baseline fallback, and bake-back stand.
 > A prop's scale value now calibrates its required native footprint; publishing a
 > fractional scale is not production art acceptance without native regeneration.
-
-# ADR-0061: Prop seats are DB-tuned live content — committed baseline + live DB overrides + bake-back
 
 The first application of the "tweakable content lives in the DB" direction beyond
 campaigns. It reuses the dual-homed pattern of
@@ -170,17 +170,20 @@ test encodes.
 ## Pros and Cons of the Options
 
 ### A. DB-only
+
 - Good: single source, no file.
 - Bad: props can't render pre-DB; outage empties props; violates no-DB-dependency
   and the always-render invariant. Rejected.
 
 ### B. Baseline + DB overrides + bake-back (chosen)
+
 - Good: live tuning without sacrificing render-always or DB-independence;
   git-recoverable; reuses ADR-0038/0060.
 - Bad: two homes to keep in sync (bounded cron drift); a DB read on the thumbnail
   path.
 
 ### C. Status quo
+
 - Good: zero work.
 - Bad: is the friction being removed. Rejected.
 
@@ -193,8 +196,8 @@ test encodes.
   the officials tier, don't fork).
 - Contrast: unlike ADR-0038's `official.json` (deleted, because empty officials is
   valid), `propSeats.json` **stays** as the required render baseline.
-- Code touchpoints: `packages/board-render/src/core/props.ts` (sync baseline import
-  + overlay, re-exported through `frontend/src/core/props.ts`),
+- Code touchpoints: `packages/board-render/src/core/props.ts` (sync baseline import +
+  overlay, re-exported through `frontend/src/core/props.ts`),
   `frontend/src/ui/PropSeatLab.tsx` (Save → PUT), `frontend/vite.config.js`
   (`propSeatSave`/`propSeatDelete` retire), `backend/server.js` (new tier + migration,
   mirrors `official_campaigns`), `@chess-tactics/board-render` (thumbnail overlay),

@@ -6,4 +6,3 @@ Imported source candidate for knight modeling exploration.
 - Contents: OBJ mesh, MTL material, diffuse texture
 - Mesh size: roughly 78.9k vertices / 78.9k faces
 - Production status: source/reference only until license and origin are confirmed
-

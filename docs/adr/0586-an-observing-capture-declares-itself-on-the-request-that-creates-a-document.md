@@ -18,7 +18,7 @@ checks read it, they never write to it."
 It wrote. Every capture of an editor URL that carried no `levelId` and no `document` minted a new
 durable working copy on the owner's account — `user/campaign`, level id `l70`-style, name
 **Untitled level**, revision 1, `never_saved: true` — and then dutifully observed the thing it had
-just made. Fifteen of them were sitting on nelson@romaine.life when this was found, dated between
+just made. Fifteen of them were sitting on <nelson@romaine.life> when this was found, dated between
 2026-08-09 and 2026-08-12, and they surface in the signed-in owner's **Continue editing** card list
 at `/editor`: precisely the bounded private-preview surface ADR-0090 exists to scope.
 

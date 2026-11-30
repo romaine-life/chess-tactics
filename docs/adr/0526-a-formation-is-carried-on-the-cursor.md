@@ -128,11 +128,11 @@ the seating; a secondary click turns what is being carried.**
    the keys that turn are the ones printed Q and E on the player's own keyboard, which is what the
    on-screen hint names. Auto-repeat is refused: one press is one quarter turn. A field or an open
    dialog owns a bare letter first.
-9. **A formation already on the board is taken back by clicking it.** Its squares are a real
+10. **A formation already on the board is taken back by clicking it.** Its squares are a real
    action, so they carry the pointer, the target ring, and a grip cursor, and say so. Clicking one
    selects that card again rather than reading as an attempt to drop the held formation on top of
    it — repositioning otherwise meant finding the card in the hand and removing it first.
-10. **The hand shows one card at a time, and every control wears its key.** A formation card is
+11. **The hand shows one card at a time, and every control wears its key.** A formation card is
    read by its SHAPE, so laying the whole hand out at once squeezed away the only information on
    it. The card takes the panel's whole width and its steppers sit UNDER it rather than either
    side, which is what buys that width. Turning is **two buttons, not four absolute angles**: the
@@ -142,22 +142,22 @@ the seating; a secondary click turns what is being carried.**
    cap the in-match grid already uses, so the keyboard is discovered from the control rather than
    from a hint. Stepping wraps over the admitted cards only; a reserve cannot be placed this
    Battle, so it is not stepped onto.
-11. **The panel says how much of the hand is on the board.** Begin Battle asks only for His
+12. **The panel says how much of the hand is on the board.** Begin Battle asks only for His
    Grace, and the hand shows one card at a time, so nothing else answered "have I put everyone
    down?". A line pinned with the card counts the admitted hand — reserves cannot be placed this
    Battle, so counting them would make a complete arrangement read as unfinished — and turns to a
    green check when the last one is seated. It is always present and changes state rather than
    appearing, because a line that arrived on completion would re-lay the panel at the moment the
    player is reading it.
-12. **The whole dealt hand is read in the Chartulary**, reserves included. Opened while arranging
+13. **The whole dealt hand is read in the Chartulary**, reserves included. Opened while arranging
    it comes up already narrowed to this Battle's dealt cards — the setting exists either way, and
    still widens to the full Chartulary — so the register answers what the one-card hand cannot
    show at once.
-13. **The Controls scroll on the house rail** (`KitScroll`, ADR-0030), never the browser's own
+14. **The Controls scroll on the house rail** (`KitScroll`, ADR-0030), never the browser's own
    bar. The panel itself does not scroll. **Only the card is pinned above the rail** — everything
    else rides it, Abandon Run included: pinning that took height from the controls the player is
    actually using, and it is not worth more than them.
-14. **Placing hands the next formation to the cursor.** Seating a formation finishes with it, so
+15. **Placing hands the next formation to the cursor.** Seating a formation finishes with it, so
    the hand advances to the next admitted card still to be placed, resuming after the one just
    seated and wrapping — placing out of order walks the rest of the hand rather than jumping back
    to the front. The pointed square is deliberately kept, so the next formation appears under the

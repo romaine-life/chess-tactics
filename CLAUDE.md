@@ -189,17 +189,21 @@ and don't tell the user screenshots are impossible. Use the helper below.
    (system browser, no bundled download), freezes animation for determinism, and **clips
    to a CSS selector** — so you get small, focused, analyzable pixels instead of a
    full-page grab (too many pixels is what breaks image analysis):
-   ```
+
+   ```sh
    npm run shot -- <url> [--select <css>] [--out <path>] [--size <WxH>] [--ready <jsExpr>] [--full]
    ```
+
    Examples:
-   ```
+
+   ```sh
    # one element off a REAL screen — small, exact, no fixture needed:
    npm run shot -- <vite-url>/play/select/skirmish --select '.menu-dest'
    npm run shot -- '<vite-url>/play?campaignId=off-c-crown-valoria&levelId=off-l-hold-bridge' --select '.skirmish-board-lab' --out tmp-shots/board.png
    # whole viewport / a small fixture page:
    npm run shot -- <vite-url>/unit-studio --size 1200x800
    ```
+
    **Units are canvas-drawn, so there is no per-unit selector on a live board** — the board
    element is the smallest thing you can clip a piece out of. (`.skirmish-board-unit` is not
    in the DOM; a capture asking for it exits 3.)
@@ -235,21 +239,25 @@ and don't tell the user screenshots are impossible. Use the helper below.
 
    Persistent title-bar control changes additionally run the rendered geometry gate
    on the exact live route and every affected responsive width:
-   ```
+
+   ```sh
    npm run verify:titlebar -- '<vite-url>/editor/level?returnTo=%2Feditor&...' --size 1280x800
    npm run verify:titlebar -- '<same-url>' --size 740x430
    ```
+
    The gate measures the real DOM: contributed and persistent controls must share a
    top/bottom coordinate, clear the horizontal divider, and use the same tokenized
    gaps at both sides of the persistent divider and the viewport edge.
 
    Shell-replacement workspace changes additionally verify the body and its
    primary visible frame or scroll rail against the live Controls boundary:
-   ```
+
+   ```sh
    npm run verify:workspace -- '<live-strategikon-url>' --size 1440x900 --dock '.strategikon-content > .enchiridion-workspace'
    npm run verify:workspace -- '<live-run-army-url>' --size 1440x900 --dock '.run-army-ledger-grid'
    npm run verify:workspace -- '<live-events-url>' --size 1440x900 --align '.le-events-done, .le-cond-remove, .le-rule-remove'
    ```
+
    The default dock target is the shared `[data-shell-workspace-body]`; pass the
    visible primary frame/scroll owner when the workspace contains one. Pass the
    visible right-aligned inner controls for an inset content lane; the gate
@@ -259,9 +267,11 @@ and don't tell the user screenshots are impossible. Use the helper below.
 
    Title-bar mark changes additionally run the seat gate, which reads the
    INSTALLED bytes rather than trusting a number in CSS:
-   ```
+
+   ```sh
    npm run verify:icon-seats -- --base http://127.0.0.1:5175
    ```
+
    A mark is drawn into a square seat with `contain`, which scales the CANVAS, so
    transparent margin baked into an icon comes straight off the drawn glyph. Marks
    that ship trimmed to their own ink need no compensation; the kit's game glyphs
@@ -272,18 +282,22 @@ and don't tell the user screenshots are impossible. Use the helper below.
 
    Scene-director / navigation-lifecycle changes additionally run the live
    transition gate (menu → Play with a mid-transition address canonicalization):
-   ```
+
+   ```sh
    npm run verify:play-transition -- '<vite-url>'
    ```
+
    It fails on more than one exit per navigation, a lost canonicalization
    navigation, or an uncanonicalized final address — the double-fade bug class.
 
    Scene-layer keying / SceneBoundary changes additionally run the retention gate,
    which drives a real navigation and asserts the screen being LEFT is not rebuilt
    on its way out (ADR-0558):
-   ```
+
+   ```sh
    npm run verify:scene-retention -- '<battle-victory-craft-url>' --click '[data-testid="run-battle-rewards"]'
    ```
+
    It marks the committed scene's boundary element and fails if that element is not
    the one still there once the layer becomes `outgoing` — mount identity, not
    pixels, because a rebuilt outgoing scene walks through its whole loading contract
@@ -295,9 +309,11 @@ and don't tell the user screenshots are impossible. Use the helper below.
 
    Run viewport/scene-authority changes additionally run the Run scene gate on a
    Bona Vacantia craft link containing Conscription Notice:
-   ```
+
+   ```sh
    npm run verify:run-scenes -- '<bona-vacantia-craft-url>'
    ```
+
    It drives Army ledger → unit profile and a Bona take → Sectio; each must
    execute one director preparation/entrance with a changed committed identity.
    (Run's overlapping layers acknowledge exit in the same commit, so the
@@ -314,9 +330,11 @@ and don't tell the user screenshots are impossible. Use the helper below.
 
    Card-admission changes additionally run the opening grant's carry gate, on a
    craft link for the Run's opening Bona Vacantia (`craft=bona-vacantia&battle=1`):
-   ```
+
+   ```sh
    npm run verify:grant-carry -- '<opening-grant-craft-url>'
    ```
+
    It drives the real take and reads the real pixels: the admission must produce
    a visible card carry, that carry must stay visible on every frame from launch
    until the director settles Deployment underneath it, the taken card's own seat
@@ -325,10 +343,12 @@ and don't tell the user screenshots are impossible. Use the helper below.
 
    Board reveal / unit-entrance changes additionally run the live entrance gate,
    which records the real transition and reads its pixels:
-   ```
+
+   ```sh
    npm run verify:unit-arrival -- '<vite-url>/play/select/continue/run' --click 'a[href^="/run"], [data-nav^="/run"]'
    npm run verify:unit-arrival -- '<battle-victory-craft-url>' --settled
    ```
+
    It fails when a battlefield is revealed with units still to arrive standing at
    their seats, and when a board that has already resolved disagrees with its own
    settled composition — the seen-then-vanished-then-placed bug class (ADR-0357).
@@ -337,9 +357,11 @@ and don't tell the user screenshots are impossible. Use the helper below.
 
    Board click-input changes additionally run the live selection gate, which drives
    real press→click sequences and reads the painted ring and move highlights:
-   ```
+
+   ```sh
    npm run verify:board-selection -- '<vite-url>/play?campaignId=off-c-crown-valoria&levelId=off-l-hold-bridge'
    ```
+
    A cell's pointerdown SELECTS the piece under it (so the ring shows during a drag
    pickup), so the click that follows always observes a selected piece. Any click
    handler that judges "was this already selected?" against the live store therefore
@@ -349,9 +371,11 @@ and don't tell the user screenshots are impossible. Use the helper below.
 
    SECONDARY-button changes on the board additionally run the premove-cancel gate,
    which drives a real right drag and a real right click and reads the painted chain:
-   ```
+
+   ```sh
    npm run verify:premove-cancel -- '<vite-url>/play?campaignId=off-c-crown-valoria&levelId=off-l-hold-bridge'
    ```
+
    The board is wall-to-wall hit targets, so the secondary button both pans it and
    takes the premove chain back (ADR-0128/ADR-0550) — the ONLY thing separating the
    two is how far the press travelled before it was released. The gate plays a real
@@ -363,9 +387,11 @@ and don't tell the user screenshots are impossible. Use the helper below.
 
    Board-earned bounty changes additionally run the royal fork gate, which plays a
    real fork with real clicks and reads the gold, the log line and the seated marker:
-   ```
+
+   ```sh
    npm run verify:royal-fork -- '<royal-fork-craft-url>'
    ```
+
    The craft link must already offer a fork in one — the gate refuses to manoeuvre
    toward one, because a run that plays several plies is at the mercy of the enemy's
    reply and ends in a timeout with no verdict. The gate takes whichever fork the
@@ -380,9 +406,11 @@ and don't tell the user screenshots are impossible. Use the helper below.
    The wider Manubiae gate (ADR-0540) covers the same path for every board-earned
    bounty — advantageous capture, royal fork, discovered check, double check, en
    passant, smothered mate:
-   ```
+
+   ```sh
    npm run verify:manubiae -- '<craft-url>'
    ```
+
    It plans with the app's own `manubiaeEarnedBy`, so it cannot be satisfied by a
    reader the Battle screen is not paying from, and it asserts the exact catalog price,
    a log line naming the deed, and a marker seated on the earning square. Same rule
@@ -393,10 +421,12 @@ and don't tell the user screenshots are impossible. Use the helper below.
    Any change to a player-facing screen additionally runs the mobile gate, which drives
    the real routes in a device-emulated Chrome (touch points, coarse pointer, phone UA)
    and measures the rendered DOM:
-   ```
+
+   ```sh
    npm run verify:mobile -- '<vite-url>'
    npm run verify:mobile -- '<vite-url>' --profile phone-landscape --route '/settings'
    ```
+
    It reports six things per route per device: the page scrolling sideways, a control
    that cannot be scrolled into view, a control clipped under 60% of itself, a control
    something else is sitting on top of, content stranded in a container that cannot
@@ -454,6 +484,7 @@ gate does not appear there — `npm run verify:mobile` is what exercises a real 
 device.
 
 The Studio encodes its state in the URL, so deep-link instead of clicking:
+
 - `mode=catalog|lab|viewer`
 - `cat=<category>` (for example `gym`, `gamelab`, `assets`, `props`)
 - `vk=<viewer-kind>` for Viewer surfaces (for example `gym`, `gamelab`,
@@ -485,7 +516,7 @@ as often as he needs.
 **`POST /api/active-run/craft`** (admin, works anywhere) mints the link, sets your own active
 Run to that state, and answers with both:
 
-```
+```sh
 curl -X POST <url>/api/active-run/craft -H 'content-type: application/json' -d '{
   "phase": "sectio", "battle": 4, "gold": 335,
   "army": [{ "type": "rook" }, "knight", "pawn"],
@@ -513,7 +544,7 @@ The `?craft=` grammar below is how a spec is **written**, not a kind of link. Ty
 browser and it is minted into its `/run/craft/<id>` address before anything is crafted, so a
 hand-authored one-off leaves a durable link behind:
 
-```
+```text
 /run?craft=commendatio
 /run?craft=sectio&battle=3&gold=250&army=knight,rook&offers=q,pb-front,rr-vertical
 /run?craft=deployment&battle=2&army=rook,rook,bishop,pawn&gold=120
@@ -688,7 +719,7 @@ author timing metadata and reconnect can pin the exact content snapshot. The DB-
 smoke supplies canonical test content through an explicit `NODE_ENV=test`-only seam; gameplay
 protocol changes therefore remain fully testable locally without Postgres:
 
-```
+```sh
 cd backend && npm ci        # for the smoke test's OWN `node` run — `npm run dev` auto-installs this itself
 node netplay-smoke-test.js  # boots DB-free with canonical test content; exercises lobby/netplay
 ```
@@ -737,7 +768,7 @@ transform data.
 
 After opening a PR, run this from the repo root and read the one-line verdict:
 
-```
+```sh
 node bin/pr-gate.mjs [<pr>] [--no-wait] [--appear <s>] [--timeout <s>]
 ```
 

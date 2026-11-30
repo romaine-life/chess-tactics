@@ -27,7 +27,7 @@ replaces.
 ## Three layers
 
 | Layer | Where it comes from | Where it reaches |
-|---|---|---|
+| --- | --- | --- |
 | **The act** | one documented event, belonging to one King's world | the brief only — **never** the card face |
 | **The cast** | the roster, read through Cessolis | what is drawn |
 | **The voice** | the administrative register | the card name and flavour |
@@ -55,7 +55,7 @@ book of the Middle Ages after the Bible, and it does exactly this job: the board
 each piece an estate with duties, attributes and a short anecdote attached.
 
 | Piece | Cessolis | Not |
-|---|---|---|
+| --- | --- | --- |
 | Pawn | one of **eight named trades**: labourer (spade and rod), smith (hammer), clerk/notary (shears and pen), merchant/changer (scales), physician (book), taverner (loaf and cup), guard/tollkeeper (keys), ribald/messenger (purse) | a soldier |
 | Knight | the chevalier: sworn, mounted, and *tested* before he is trusted | a generic horseman |
 | Bishop | the **alphin — a judge**, an assessor of the law | a priest |
@@ -98,7 +98,7 @@ reign, a record and a death. It is not what makes the current King art cartoony;
 
 ## Writing one
 
-```
+```text
 act        one documented event, its realm and its date — brief only, never printed
 cast       who these people are, read through Cessolis, with their tools
 moment     the single instant, stated as something happening — a verb, not a tableau

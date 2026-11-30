@@ -20,6 +20,7 @@ forces a reload — or worse, leaves no way back to the shipped look after
 experimenting — and it kept landing in review as a same-shaped miss.
 
 Two failure modes to name:
+
 - **No reset at all** — the tuner can wander but not return.
 - **"Reset" that zeroes out** — clearing fields to 0/empty is NOT a reset; it
   destroys the shipped values instead of restoring them.

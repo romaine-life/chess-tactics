@@ -34,7 +34,7 @@ blind attempt."*
 `docs/art/run-card-family-prompts-v2.json`, 94 families:
 
 | | |
-|---|---|
+| --- | --- |
 | contain the word "covered" | 46 |
 | distinct opening sentences | 36 |
 | set beside water | 30 |
@@ -169,7 +169,7 @@ already enforces — `run-king-prompts-v2.json`'s monarch rule and the anchor RE
 event is *"for us, not for the viewer to be able to identify from a caption"*:
 
 | Layer | Source | Reaches |
-|---|---|---|
+| --- | --- | --- |
 | **The act** | one documented event per King, and its world | the brief only — never the card face |
 | **The cast** | Jacobus de Cessolis, *Liber de moribus* (c. 1300; Caxton 1474) | what is drawn |
 | **The voice** | the administrative register the fifteen Kings already print | the card name and flavour |

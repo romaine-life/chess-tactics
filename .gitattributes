@@ -19,3 +19,8 @@
 
 # Detected as binary today, declared so it can never be guessed at.
 *.wasm binary
+
+# Shell scripts are checked out LF on every machine, Windows included: sh reads a CR as part of the
+# command (ShellCheck SC1017), and core.autocrlf=true would otherwise give them CRLF on disk.
+*.sh text eol=lf
+bin/codex-worktree-setup text eol=lf

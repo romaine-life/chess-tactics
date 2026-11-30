@@ -7,7 +7,7 @@
 # was tried (PRs #630/#638) against a case that cannot occur, and reverted.
 set -eu
 
-repo_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+repo_dir=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 
 printf 'chess-tactics Codex worktree setup: %s\n' "$repo_dir"
 printf 'requesting authenticated Codex session grant\n'

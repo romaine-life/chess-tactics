@@ -37,16 +37,16 @@ Diagnose in this order:
 1. Read `frontend_port` from `.codex-session/environment.json`, then check
    which process owns that internal port.
 
-```powershell
-Get-NetTCPConnection -LocalPort <frontend_port> -ErrorAction SilentlyContinue |
-  Select-Object LocalAddress,LocalPort,State,OwningProcess
-```
+   ```powershell
+   Get-NetTCPConnection -LocalPort <frontend_port> -ErrorAction SilentlyContinue |
+     Select-Object LocalAddress,LocalPort,State,OwningProcess
+   ```
 
 2. Check the Vite logs.
 
-```powershell
-devctl logs <environment-name> -Tail 120
-```
+   ```powershell
+   devctl logs <environment-name> -Tail 120
+   ```
 
 3. Look for compile errors, unresolved merge markers, missing imports, or stale HMR state.
 

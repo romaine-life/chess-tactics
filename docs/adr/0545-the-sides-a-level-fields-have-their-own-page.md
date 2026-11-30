@@ -27,7 +27,7 @@ the pairing was inferred rather than declared.
 The controls made it worse. Each role's row was a colour dropdown and a square holding one or two
 compass letters, side by side, both unlabelled:
 
-```
+```text
 ● Player 1                    5
 [ Black          ▾ ] [ S ]
 ```
