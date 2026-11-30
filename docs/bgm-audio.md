@@ -71,7 +71,7 @@ Everything happens in the **`bgm` container** in storage account
 `chesstacticsmedia`. No Git commit, build, or deploy is required.
 
 - **Add a song** — upload an `.mp3` through the Azure portal or Storage Explorer.
-  It joins the catalog after the cache TTL. Run **Sync BGM metadata** to seed its
+  It joins the catalog after the cache TTL. The hourly metadata sync seeds its
   ID3 title/artist/album, or set those metadata fields manually.
 - **Remove a song** — an operator identity with explicit delete scope removes
   the Blob. The application and metadata-sync identities intentionally cannot
@@ -82,15 +82,18 @@ Everything happens in the **`bgm` container** in storage account
 
 ### Sync BGM metadata
 
-`tools/bgm/sync-metadata.mjs` mirrors each track's embedded ID3 tag into Blob
+`backend/bgm-sync.mjs` mirrors each track's embedded ID3 tag into Blob
 metadata. It is optional convenience, not part of delivery.
 
-- **From CI:** run **Sync BGM metadata**
-  (`.github/workflows/sync-bgm-metadata.yml`). OIDC authenticates the CI service
-  principal with the custom `Chess Tactics Immutable Media Writer` role scoped
-  to the BGM container.
-- **Locally:** run `az login`, then
-  `npm --prefix tools/bgm install && node tools/bgm/sync-metadata.mjs [--force] [--dry-run]`.
+- **In the cluster:** the chart's `chess-tactics-bgm-sync` CronJob
+  (`k8s/templates/bgm-sync.yaml`) runs it hourly from the app image, under its
+  own workload identity, `chess-tactics-bgm-sync` (`tofu/identity.tf`), which
+  holds the custom `Chess Tactics Immutable Media Writer` role scoped to the BGM
+  container. It never overwrites a title already set, so the schedule is safe;
+  a forced run is a one-off Job from the CronJob with `--force` (the template's
+  header shows how).
+- **Locally:** run `az login`, then, with `backend/`'s dependencies installed,
+  `BGM_CONTAINER_URL=<bgm.containerUrl> node backend/bgm-sync.mjs [--force] [--dry-run]`.
 
 The tool lists and range-reads every private Blob with
 `DefaultAzureCredential`; it does not depend on an unsigned public URL.

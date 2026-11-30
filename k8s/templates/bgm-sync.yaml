@@ -1,0 +1,58 @@
+{{- if and (eq (include "chess-tactics.renderHot" .) "true") (ne (include "chess-tactics.isTestEnv" .) "true") .Values.bgmSync.clientId .Values.bgm.containerUrl }}
+# The BGM metadata sync (backend/bgm-sync.mjs, docs/bgm-audio.md): hourly, since it never
+# overwrites a title already set. Its own ServiceAccount federates to the
+# chess-tactics-bgm-sync UAMI (tofu/identity.tf), which may read and write the BGM
+# container's blobs but not delete them; the app's identity stays read-only.
+#
+# A forced run (overwriting titles) is a one-off Job from this CronJob with --force:
+#   kubectl -n chess-tactics create job bgm-sync-force --from=cronjob/chess-tactics-bgm-sync --dry-run=client -o json \
+#     | jq '.spec.template.spec.containers[0].args = ["--force"]' | kubectl apply -f -
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: chess-tactics-bgm-sync
+  namespace: {{ include "chess-tactics.namespace" . }}
+  annotations:
+    azure.workload.identity/client-id: {{ .Values.bgmSync.clientId | quote }}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: chess-tactics-bgm-sync
+  namespace: {{ include "chess-tactics.namespace" . }}
+spec:
+  schedule: {{ .Values.bgmSync.schedule | quote }}
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 1800
+      ttlSecondsAfterFinished: 86400
+      template:
+        metadata:
+          labels:
+            app: chess-tactics-bgm-sync
+            azure.workload.identity/use: "true"
+        spec:
+          serviceAccountName: chess-tactics-bgm-sync
+          restartPolicy: Never
+          containers:
+            - name: bgm-sync
+              {{- $imageTag := .Values.image.tag | toString }}
+              image: {{ ternary $imageTag (printf "%s:%s" .Values.image.repository $imageTag) (contains "/" $imageTag) | quote }}
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
+              command: ["node", "backend/bgm-sync.mjs"]
+              args: []
+              env:
+                - name: BGM_CONTAINER_URL
+                  value: {{ .Values.bgm.containerUrl | quote }}
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 96Mi
+                limits:
+                  cpu: 500m
+                  memory: 256Mi
+{{- end }}

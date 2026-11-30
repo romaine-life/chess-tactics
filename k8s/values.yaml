@@ -129,6 +129,14 @@ postgres:
 bgm:
   containerUrl: "https://chesstacticsmedia.blob.core.windows.net/bgm"
 
+# The BGM metadata sync (templates/bgm-sync.yaml): an hourly CronJob that seeds each new
+# track's title/artist/album from its ID3 tag, never overwriting a title already set.
+# It runs as its own ServiceAccount under the chess-tactics-bgm-sync UAMI (tofu output
+# `bgm_sync_identity_client_id`); while clientId is empty, nothing renders. Prod only.
+bgmSync:
+  clientId: ""
+  schedule: "17 * * * *"
+
 # Private content-addressed PNG storage for live Unit Studio assets. The backend
 # reads/writes this container with workload identity and serves same-origin image
 # routes to the browser.

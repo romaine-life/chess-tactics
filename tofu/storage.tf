@@ -80,19 +80,14 @@ resource "azurerm_storage_container" "live_media" {
   container_access_type = "private"
 }
 
-# chess-tactics' CI service principal (created by module.app_org["chess-tactics"]
-# in infra-bootstrap). Data-plane write lets the `sync-bgm-metadata` workflow
-# stamp each track's title/artist/album onto its blob as metadata (read from the
-# mp3's own ID3 tag). Tracks are added/removed in the container directly (portal /
-# Storage Explorer) — CI never uploads audio.
-data "azuread_service_principal" "ci" {
-  display_name = "chess-tactics"
-}
-
+# The BGM metadata sync (the chart's bgm-sync CronJob, backend/bgm-sync.mjs) stamps
+# each track's title/artist/album onto its blob as metadata, read from the mp3's own
+# ID3 tag, under its own identity (identity.tf). Tracks are added/removed in the
+# container directly (portal / Storage Explorer); nothing here uploads audio.
 resource "azurerm_role_assignment" "bgm_metadata_writer" {
   scope              = azurerm_storage_container.bgm.resource_manager_id
   role_definition_id = azurerm_role_definition.immutable_media_writer.role_definition_resource_id
-  principal_id       = data.azuread_service_principal.ci.object_id
+  principal_id       = azurerm_user_assigned_identity.bgm_sync.principal_id
 }
 
 # Renamed from bgm_uploader when the old upload pipeline was removed. The role

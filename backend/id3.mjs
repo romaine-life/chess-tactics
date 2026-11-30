@@ -1,5 +1,5 @@
 // Minimal ID3v2 (2.2 / 2.3 / 2.4) text-frame reader for the BGM pipeline. The mp3s
-// carry clean title / artist / album tags. Used by tools/bgm/sync-metadata.mjs to
+// carry clean title / artist / album tags. Used by bgm-sync.mjs to
 // seed each blob's title/artist/album metadata, which the backend then lists to
 // build /api/bgm. Returns cleaned, junk-filtered fields — any field may be '' and
 // the caller falls back to the filename.
@@ -82,17 +82,4 @@ export async function readId3WithRange(readRange) {
   } catch {
     return parseId3(Buffer.alloc(0));
   }
-}
-
-// HTTP adapter retained for non-Azure callers. It also performs bounded Range
-// reads and never downloads a complete track merely to inspect its metadata.
-export async function fetchId3(url, { timeoutMs = 8000 } = {}) {
-  return readId3WithRange(async (offset, count) => {
-    const response = await fetch(url, {
-      headers: { Range: `bytes=${offset}-${offset + count - 1}` },
-      signal: AbortSignal.timeout(timeoutMs),
-    });
-    if (!response.ok && response.status !== 206) throw new Error(`id3 range ${response.status}`);
-    return Buffer.from(await response.arrayBuffer());
-  });
 }

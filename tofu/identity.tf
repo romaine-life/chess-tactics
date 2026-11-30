@@ -29,3 +29,25 @@ resource "azurerm_federated_identity_credential" "app" {
   issuer              = local.aks_oidc_issuer_url
   subject             = "system:serviceaccount:chess-tactics:chess-tactics"
 }
+
+# ============================================================================
+# Workload identity for the BGM metadata sync
+# ============================================================================
+# The chart's bgm-sync CronJob runs as its own ServiceAccount and UAMI, so the
+# app identity stays BGM read-only (storage.tf). This one gets only the BGM
+# container's blob read/write/add role (bgm_metadata_writer), no delete.
+
+resource "azurerm_user_assigned_identity" "bgm_sync" {
+  name                = "chess-tactics-bgm-sync"
+  resource_group_name = azurerm_resource_group.chess_tactics.name
+  location            = azurerm_resource_group.chess_tactics.location
+}
+
+resource "azurerm_federated_identity_credential" "bgm_sync" {
+  name                = "aks-chess-tactics-bgm-sync"
+  resource_group_name = azurerm_resource_group.chess_tactics.name
+  parent_id           = azurerm_user_assigned_identity.bgm_sync.id
+  audience            = ["api://AzureADTokenExchange"]
+  issuer              = local.aks_oidc_issuer_url
+  subject             = "system:serviceaccount:chess-tactics:chess-tactics-bgm-sync"
+}

@@ -22,3 +22,8 @@ output "app_identity_client_id" {
   value       = azurerm_user_assigned_identity.app.client_id
   description = "client_id of chess-tactics-identity. Pin into k8s/values.yaml serviceAccountClientId; the app SA annotation azure.workload.identity/client-id uses it."
 }
+
+output "bgm_sync_identity_client_id" {
+  value       = azurerm_user_assigned_identity.bgm_sync.client_id
+  description = "client_id of chess-tactics-bgm-sync. Pin into k8s/values.yaml bgmSync.clientId; the bgm-sync SA annotation azure.workload.identity/client-id uses it."
+}

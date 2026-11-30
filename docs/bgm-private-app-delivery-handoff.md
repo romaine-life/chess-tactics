@@ -30,8 +30,8 @@ Before changing code:
    - `tofu/storage.tf`
    - `k8s/values.yaml`
    - `k8s/templates/deployment.yaml`
-   - `tools/bgm/sync-metadata.mjs`
-   - `.github/workflows/sync-bgm-metadata.yml`
+   - `backend/bgm-sync.mjs`
+   - `k8s/templates/bgm-sync.yaml`
 
 This is a significant delivery/security decision. Record it in a new accepted
 ADR, add it to `docs/adr/decision-log.md`, and update the living contracts as
