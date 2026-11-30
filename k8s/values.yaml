@@ -4,7 +4,7 @@
 image:
   repository: romainecr.azurecr.io/chess-tactics
   # Quoted so YAML never reinterprets tag or digest-reference characters.
-  tag: "romainecr.azurecr.io/chess-tactics:v0.1.543@sha256:4a846f55fdeba3bca51be05970f7d4670f56afd392281619a9ddc1152dbeb943"
+  tag: "romainecr.azurecr.io/chess-tactics:v0.1.544@sha256:58db0edcfd45b7f341baa5c2d9190e6f476e613288c09e901d2c9334b3e093c2"
   pullPolicy: IfNotPresent
 
 # Human-facing build provenance surfaced in Settings → About via /api/build-info
@@ -13,10 +13,10 @@ image:
 # it takes: the release's commit and the PR it merged. Non-main lanes (test slots /
 # dev) show just the baked app version.
 release:
-  prTitle: "Take newer packages"
-  prNumber: "1013"
-  prUrl: "https://forgejo.romaine.life/romaine-life/chess-tactics/pulls/1013"
-  commit: "42735388ed214a726ffefc78eee1c3a52a3ff9ed"
+  prTitle: "Music metadata sync runs as an hourly CronJob under its own workload identity"
+  prNumber: "1017"
+  prUrl: "https://forgejo.romaine.life/romaine-life/chess-tactics/pulls/1017"
+  commit: "3fe9acec72feaa81e0adef76cebe61a8c33389eb"
 
 name: chess-tactics
 namespace: chess-tactics
