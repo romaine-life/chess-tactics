@@ -5,7 +5,7 @@
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
-// Loading the log also proves this image's Node loads @romaine-life/logline, an ES module,
+// Loading the log also proves this image's Node loads @ordos/logline, an ES module,
 // with require().
 const { log } = require('./log');
 

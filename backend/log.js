@@ -1,4 +1,4 @@
-// The backend's log: the estate's one log line (romaine-life/logline, AHT-204) on stdout,
+// The backend's log: the estate's one log line (ordos/logline, AHT-204) on stdout,
 // which the cluster ships.
 //
 //   2026-11-26T14:02:11.408-08:00 pid=12 warn slow request method=GET path=/api/levels status=200 ms=2310
@@ -8,8 +8,8 @@
 // mask what looks like a credential: the session store holds OAuth tokens, and an error from
 // it or from auth.romaine.life can carry one.
 //
-// @romaine-life/logline is an ES module; Node 22 loads it with require().
-const { Logger, parse, redact } = require('@romaine-life/logline');
+// @ordos/logline is an ES module; Node 22 loads it with require().
+const { Logger, parse, redact } = require('@ordos/logline');
 
 const stdout = Logger.stream(process.stdout);
 

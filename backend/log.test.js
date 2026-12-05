@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const path = require('node:path');
-const { parse } = require('@romaine-life/logline');
+const { parse } = require('@ordos/logline');
 const { log, outside, errorText, entries, workerEvent, OUTSIDE_LIMIT } = require('./log');
 
 // The lines the backend writes to stdout while fn runs, each read back with logline's parse:
