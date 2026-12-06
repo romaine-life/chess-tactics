@@ -4,7 +4,7 @@
 image:
   repository: romainecr.azurecr.io/chess-tactics
   # Quoted so YAML never reinterprets tag or digest-reference characters.
-  tag: "romainecr.azurecr.io/chess-tactics:v0.1.550@sha256:c7c58ed4ed0273cfaf5d9881263753ab8b366e25661f8d0d3d4f6ce0ab656e72"
+  tag: "romainecr.azurecr.io/chess-tactics:v0.1.551@sha256:b0e3e917d7418f1cdd614eb18a824187a2183779ac201fd1abbc2edddfe867da"
   pullPolicy: IfNotPresent
 
 # Human-facing build provenance surfaced in Settings → About via /api/build-info
@@ -14,9 +14,9 @@ image:
 # dev) show just the baked app version.
 release:
   prTitle: "Take newer packages"
-  prNumber: "1031"
-  prUrl: "https://forgejo.romaine.life/romaine-life/chess-tactics/pulls/1031"
-  commit: "a24048f2278fe2fc745f22decde1faab3cee5785"
+  prNumber: "1033"
+  prUrl: "https://forgejo.romaine.life/romaine-life/chess-tactics/pulls/1033"
+  commit: "a0e66abe6cdeaba227043fb079e422cad58c7802"
 
 name: chess-tactics
 namespace: chess-tactics
