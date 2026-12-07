@@ -30,7 +30,7 @@ and `tofu.yaml` are gone.
   documentation-only change is checked without the code suites.
 - A merge that changes the application releases `v0.1.N`, pushes the image and opens a pin PR
   on `main` writing the image (tag and digest) and the build provenance (the release commit and
-  the PR it merged) into `k8s/values.yaml`; merge-queue lands it, and Argo CD deploys `main`.
+  the PR it merged) into `k8s/values.yaml`; anvil lands it, and Argo CD deploys `main`.
   The `prod` branch, its deploy commits and the chart `appVersion` bump are retired.
 - Pull requests no longer build or push candidate images, and a manual dispatch no longer
   prebuilds a ref.

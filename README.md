@@ -159,5 +159,5 @@ The app is deployed from `k8s/` on `main` by ArgoCD. Pull requests build and sel
 the image but publish nothing. A merge that changes the application releases the next
 `v0.1.N`: the web-app suite pushes the image to ACR and opens a pin PR on `main` writing
 its tag and digest and the build provenance (the release commit and the PR it merged)
-into `k8s/values.yaml`, which merge-queue lands. No second release gesture is required
+into `k8s/values.yaml`, which anvil lands. No second release gesture is required
 after merge.
