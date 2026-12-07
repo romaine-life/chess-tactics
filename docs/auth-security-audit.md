@@ -3,7 +3,7 @@
 **Status:** stages 0-2 and 4-6 implemented (ADR-0575, ADR-0576, ADR-0577). Stage 3 — the identity
 provider migration — has its dependency groundwork landed and verified, and its plugin swap
 designed but not written; see "Stage 3 status" below for why, and
-[`docs/oauth-provider-migration.md`](https://forgejo.romaine.life/ordos/auth/blob/oauth-provider-migration/docs/oauth-provider-migration.md)
+[`docs/oauth-provider-migration.md`](https://forgejo.romaine.life/ix/auth/blob/oauth-provider-migration/docs/oauth-provider-migration.md)
 in the `auth` repository.
 **Date:** 2026-08-11.
 **Scope:** the whole authentication surface of Chess Tactics — the browser, the backend
